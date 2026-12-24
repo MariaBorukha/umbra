@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070a11">
+<title>Умбра — атлас солнечных затмений</title>
+<meta name="description" content="Вращайте глобус, выбирайте солнечное затмение и сравнивайте видимость, климат и визовые условия поездки.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Ccircle cx='21' cy='21' r='18' fill='%23090c12' stroke='%23fac678' stroke-width='3'/%3E%3Ccircle cx='34' cy='8' r='5' fill='%23ffedce'/%3E%3C/svg%3E">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-4v.4"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-duration" viewBox="0 0 24 24"><circle cx="12" cy="14" r="7.6"/><path d="M10 2h4m-2 0v4m6.5 2L20 6m-8 8 3-3"/></symbol>
+<symbol id="i-width" viewBox="0 0 24 24"><path d="M2 5v14m20-14v14M6 12h12m-9-3-3 3 3 3m6-6 3 3-3 3"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="m9 3 12 12M4 20l5.5-5.5M4 10l10 10 1-4 5-2L10 4 8 9Z"/></symbol>
+<symbol id="i-cloud" viewBox="0 0 24 24"><path d="M6.5 19a5 5 0 1 1 0-10 6 6 0 0 1 11.6 1.6A4.2 4.2 0 1 1 18 19Z"/></symbol>
+<symbol id="i-temp" viewBox="0 0 24 24"><path d="M9 13V5a3 3 0 0 1 6 0v8a5 5 0 1 1-6 0ZM12 17V9"/><circle cx="12" cy="17" r="1"/></symbol>
+<symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h8a2.5 2.5 0 1 0-2.5-2.5M2 12h17a2.5 2.5 0 1 0-2.5-2.5M5 16h9a2.5 2.5 0 1 1-2.5 2.5"/></symbol>
+<symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2C10 6 5 10 5 14a7 7 0 1 0 14 0c0-4-5-8-7-12ZM9 14q0 2 2 3"/></symbol>
+<symbol id="i-passport" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="10" r="4.3"/><path d="M8 10h8m-7 7h6M12 6q-3 4 0 8 3-4 0-8"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/><circle cx="12" cy="12" r="1"/></symbol>
+<symbol id="i-cross" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></symbol>
+<symbol id="i-plane" viewBox="0 0 24 24"><path d="m3 17 2 2 2 3 2-1-1-4 5-5 7 3 2-2-6-5 4-4c1-2 0-3-2-2l-5 4-6-3-2 1 5 5-5 6-3-1-1 1Z" stroke-width="1.45"/></symbol>
+<symbol id="i-compare" viewBox="0 0 24 24"><rect x="2.5" y="4" width="7.5" height="16" rx="2"/><rect x="14" y="4" width="7.5" height="16" rx="2"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5 4 13C-2 7 5 0 10 5l2 2 2-2c5-5 12 2 6 8z"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 3.8 5v6.2C3.8 16 8 20 12 22c4-2 8.2-6 8.2-10.8V5Z"/><path d="M12 7v5m0 4h.01"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+</defs></svg>
+<div class="app">
+<canvas id="stars" aria-hidden="true"></canvas>
+<header>
+<div class="brand"><b class="disk T"></b>Умбра</div><span class="subtitle">Атлас солнечных затмений</span>
+<div class="search" id="searchBox">
+<svg><use href="#i-search"/></svg><input id="query" placeholder="Страна или город" autocomplete="off" aria-label="Найти страну или город" role="combobox" aria-controls="results" aria-expanded="false"><kbd>/</kbd>
+<div id="results" role="listbox" hidden></div></div>
+<button id="heat" class="navBtn" aria-pressed="false" aria-label="Тепловая карта облачности" title="Тепловая карта облачности"><svg><use href="#i-cloud"/></svg><span>Облачность</span><i></i></button>
+<button id="saved" class="navBtn" aria-label="Избранное" title="Избранное"><svg><use href="#i-heart"/></svg><span>Избранное</span><b hidden></b></button>
+<button id="about" aria-label="Источники и методика"><svg><use href="#i-info"/></svg><span>О данных</span></button>
+</header>
+<main id="stage">
+<div id="map"><canvas id="base"></canvas><canvas id="globe" tabindex="0" role="application" aria-label="Глобус. Перетащите для вращения, наведите на страну, нажмите для выбора. Для управления с клавиатуры используйте стрелки, плюс и минус."></canvas></div>
+<div id="deck">
+<section class="card" id="card" aria-label="Место под курсором"></section>
+<section class="card" id="selection" aria-label="Выбранное место" hidden></section>
+<section class="card" id="second" aria-label="Второе место" hidden></section>
+<section class="card" id="chooseSecond" hidden>
+ <div class="mode"><span>Сравнение</span><button class="dismiss" aria-label="Отменить сравнение"><svg><use href="#i-cross"/></svg></button></div>
+ <h2>Второе место</h2>
+ <p>Выберите точку на глобусе или найдите город.</p>
+ <button class="searchSecond"><svg><use href="#i-search"/></svg>Страна или город</button>
+ <div id="suggestions"></div>
+ <button id="useSaved"><svg><use href="#i-heart"/></svg>Из избранного</button>
+</section>
+</div>
+<div class="details">
+<div class="kind"><b id="typeIcon" class="disk T"></b><span id="eventType"></span></div>
+<h1 id="eventDate"></h1>
+<div id="eventStats"></div>
+<div class="explore">
+<h2 id="sightsTitle">Где смотреть</h2>
+<div id="sights"></div>
+<button id="placesButton">Все места <span id="placeCount"></span><svg><use href="#i-next"/></svg></button>
+</div>
+<a id="more" target="_blank" rel="noopener noreferrer">На Timeanddate <svg><use href="#i-link"/></svg></a>
+</div>
+<template id="objectCard">
+<div class="cardHead">
+ <div class="countryRow"><span class="flag"></span><h2 class="country"></h2></div>
+ <button class="heart" aria-label="Добавить в избранное" aria-pressed="false"><svg><use href="#i-heart"/></svg></button>
+ <button class="dismiss" aria-label="Закрыть карточку места" title="Закрыть"><svg><use href="#i-cross"/></svg></button>
+</div>
+<div class="coords"></div>
+<div class="visaRow"><svg><use href="#i-passport"/></svg><strong class="visa"></strong></div>
+<div class="phase">
+ <div class="visibility"><b class="disk T" role="img"></b><div><div class="localType"></div><div class="localTime"></div></div></div>
+ <div class="contacts" hidden>
+   <div>Начало<b class="start"></b></div><div>Конец<b class="end"></b></div><div>Солнце<b class="altitude"></b></div>
+ </div>
+</div>
+<div class="sky">
+ <div class="climateTitle"><h3></h3><button class="weatherInfo" title="Как считается вероятность облачности" aria-label="Как считается вероятность облачности"><svg><use href="#i-info"/></svg></button></div>
+ <button class="coefficient" title="Как считается вероятность облачности"><span class="cloudNumber"></span><span class="cloudText"><b>Облачно в полдень</b><small></small></span></button>
+ <div class="circles">
+  <div class="donut" title="Средняя доля неба без облаков днём"><span class="ring sunRing"><strong></strong></span><span>Ясное<br>небо</span></div>
+  <div class="donut" title="Дневная облачность меньше 10%"><span class="ring dayRing"><strong></strong></span><span>Ясных дней<br><span class="total"></span></span></div>
+ </div>
+</div>
+<div class="readings"></div>
+<div class="advice">
+ <button class="security" title="О риске поездки и событиях рядом"><svg><use href="#i-shield"/></svg><span>Риск по стране</span><svg><use href="#i-info"/></svg></button>
+ <div class="risk"><span class="level"></span><span class="caution"></span></div>
+ <a class="source" target="_blank" rel="noopener noreferrer"></a>
+ <div class="localRisk"></div>
+</div>
+<div class="flight" hidden>
+ <div class="flightTop"><svg><use href="#i-plane"/></svg><strong>Из Москвы</strong><span class="airport"></span></div>
+ <div class="fare"></div><div class="fareNote"></div>
+ <a class="tickets" target="_blank" rel="noopener noreferrer"></a>
+</div>
+<button class="action"></button>
+</template>
+<button id="heatLegend" aria-label="О вероятности облачности" hidden><span>0%</span><div><span class="gradient"></span><small></small></div><span>100%</span></button>
+<div class="mapTools">
+<div class="tools">
+<button id="plus" aria-label="Приблизить" title="Приблизить"><svg><use href="#i-plus"/></svg></button>
+<button id="minus" aria-label="Отдалить" title="Отдалить"><svg><use href="#i-minus"/></svg></button>
+<button id="reset" aria-label="Вернуться к затмению" title="Вернуться к затмению"><svg><use href="#i-reset"/></svg></button>
+</div></div>
+<div id="legend"><span id="bandKey"><i></i><span id="bandText">Полная фаза</span></span><span id="partialKey"><i></i>Частная фаза</span><button id="peakKey" title="Показать максимум затмения"><em></em>Максимум</button><button id="durationKey" aria-label="Самая долгая центральная фаза"><em></em><span>Дольше всего</span></button></div>
+</main>
+<footer>
+<div class="timelineTitle"><h2>Календарь затмений</h2><span class="range">2027 — 2100</span>
+<label class="years filters"><select id="year" aria-label="Перейти к году"></select><svg><use href="#i-next"/></svg></label>
+<label class="filters"><select id="filter" aria-label="Тип затмения"><option value="all">Все типы</option><option value="T">Полные</option><option value="A">Кольцеобразные</option><option value="P">Частные</option><option value="H">Гибридные</option></select><svg><use href="#i-next"/></svg></label>
+<div class="timelineArrows"><button id="prev" aria-label="Назад по календарю"><svg style="transform:rotate(180deg)"><use href="#i-next"/></svg></button><button id="next" aria-label="Вперёд по календарю"><svg><use href="#i-next"/></svg></button></div>
+</div>
+<div id="rail" role="group" aria-label="Календарь солнечных затмений"></div>
+</footer></div>
+<dialog id="favorites">
+ <div class="dialogtitle"><h2>Избранное</h2><button id="closeSaved" aria-label="Закрыть избранное"><svg><use href="#i-cross"/></svg></button></div>
+ <div id="favoritesList"></div>
+ <p id="storeNote">Сохраняется в этом браузере вместе с датой затмения.</p>
+</dialog>
+<dialog id="locations">
+<div class="dialogtitle"><h2>Где смотреть</h2><button id="closePlaces" aria-label="Закрыть список"><svg><use href="#i-cross"/></svg></button></div>
+<div class="placeFilters"><div id="placeIntro"></div><label><input id="airOnly" type="checkbox"> С аэропортом рядом</label><select aria-label="Сортировка мест" id="placeOrder"><option value="size">По населению</option><option value="cloud">Меньше облачность</option><option value="duration">По длительности</option></select></div>
+<div id="listing"></div>
+</dialog>
+<dialog id="info">
+<div class="dialogtitle"><h2>О данных</h2><button id="close" aria-label="Закрыть"><svg><use href="#i-cross"/></svg></button></div>
+<div class="text">
+<h3>Как пользоваться картой</h3>
+<p>Выберите дату в календаре. Вращайте глобус мышью или пальцем, меняйте масштаб колесом или кнопками. Наведите курсор на страну или город для быстрого просмотра слева. Нажмите на карту или выберите место из поиска. Полная карточка откроется слева. Для сравнения нажмите «Сравнить» и выберите вторую точку на карте, в поиске или в списке. Следующий щелчок заменит вторую точку. Сердечко сохраняет место и дату в этом браузере. Место останется выбранным при смене даты, пока вы не выберете другое или не нажмёте крестик. На телефоне карточка появится под картой.</p>
+<h3>Города и аэропорты</h3>
+<p>Бирюзовые метки обозначают населённые пункты. Значок самолёта означает, что в пределах 60 км по прямой есть аэропорт с регулярными рейсами и кодом IATA. Увеличьте масштаб, чтобы увидеть больше мест. Список «Все места» позволяет сравнивать условия и отбирать города с аэропортом.</p>
+<p>Аэропорт может оказаться за границей или через пролив. Проверьте расписание на дату поездки. Для удалённых районов приведены станции, острова и точки в море. Доступность этих мест не гарантирована.</p>
+<h3>Где видно затмение</h3>
+<p>На карте отмечены полоса центральной фазы и область частной видимости. Время дано в UTC. Чёрный круг с золотым ободком показывает точку наибольшего затмения. Чёрный ромб отмечает самую долгую центральную фазу. Если метки совпадают в масштабе карты, выберите нужную в легенде. Нажмите «Максимум», чтобы приблизить эту область. Во время восхода или заката видимая фаза может быть короче геометрической. Данные максимальной длительности до 2050 года взяты из таблиц NASA, последующие рассчитаны по элементам Бесселя и сверены с таблицами. В сводке указаны характеристики в точке наибольшего затмения, в карточке места — расчёт для выбранных координат. Для частной фазы диск показывает размер и положение Луны относительно Солнца в местном максимуме, зенит сверху. В карточке показаны момент местного максимума и длительность полной или кольцеобразной фазы. Начало и конец охватывают всё видимое затмение, включая частные фазы. Прочерк в этих полях означает, что момент за пределами расчётного интервала NASA. Высота Солнца дана в момент местного максимума. Время в UTC, отметки +1 и −1 означают соседние даты.</p>
+<p>Границы и местное время приблизительные. Расчёт по элементам Бесселя для уровня моря не учитывает рельеф, рефракцию и неровности лунного края. В гибридном затмении тип центральной фазы зависит от точки. Сверьте место и время с <a id="timeLink" target="_blank" rel="noopener noreferrer">Timeanddate</a>.</p>
+<p><a href="https://eclipse.gsfc.nasa.gov/SEcat5/SE2001-2100.html" target="_blank" rel="noopener noreferrer">Eclipse Predictions by Fred Espenak, NASA's GSFC</a>. <a id="nasaLink" target="_blank" rel="noopener noreferrer">Таблица выбранного затмения</a>.</p>
+<h3 id="cloudSection">Вероятность облачности в полдень</h3>
+<p>Для каждого дня в выборке берём среднюю облачность за час с отметкой 12:00 по местному солнечному времени NASA POWER. Считаем, в скольких случаях облака занимали не меньше 10% неба, и делим на число полуденных наблюдений в выбранном месяце. Пропуски и полярную ночь исключаем. Если осталось меньше 10 дней, ставим прочерк.</p>
+<p>На каждый месяц взяли 120 дат, по шесть в каждом из 20 лет. В каждой трети месяца выбраны два дня. Использована выборка из почасового архива <a href="https://power.larc.nasa.gov/docs/services/aws/" target="_blank" rel="noopener noreferrer">NASA POWER CERES SYN1deg</a> за 2001–2020 годы. Сетка 1° × 1°. Время в солнечных поясах NASA приблизительное. Процент описывает облачность около полудня. По нему нельзя узнать, закроют ли облака Солнце в момент максимума затмения.</p>
+<p>Тепловая карта показывает эту же частоту. Бирюзовый соответствует редкой облачности, розовый — частой. Цвет между центрами ячеек сглажен. Участки без данных остаются без заливки.</p>
+<h3 id="safetySection">Индекс риска поездки</h3>
+<p>У индекса риска поездки два показателя. Первый — уровень предосторожности по стране. Чем больше значение, тем выше риск. 1 означает обычные меры, 2 — повышенную осторожность, 3 — совет пересмотреть поездку, 4 — воздержаться. Некоторые районы могут иметь отдельные предупреждения.</p>
+<p>Второй — число зарегистрированных случаев организованного насилия с погибшими в радиусе 25 км от города за январь–ноябрь 2026 года. Включены точно привязанные к местности события, в том числе за границей. Ноль не гарантирует безопасность. Уличную преступность и бытовые риски этот показатель не отражает.</p>
+<p>Рекомендации адресованы гражданам <a href="https://travel.state.gov/en/international-travel/travel-advisories.html" target="_blank" rel="noopener noreferrer">США</a> и <a href="https://www.safetravel.govt.nz/destinations" target="_blank" rel="noopener noreferrer">Новой Зеландии</a> (Ministry of Foreign Affairs and Trade, Crown Copyright). Уровни переведены на русский язык. Перед поездкой проверьте актуальные предупреждения МИД России. Геоданные — <a href="https://ucdp.uu.se/downloads/" target="_blank" rel="noopener noreferrer">UCDP Candidate Events Dataset</a>, Hegre, Croicu, Eck &amp; Högbladh (2020). Предварительные данные. UCDP и SafeTravel — <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</p>
+<h3 id="fareSection">Билеты из Москвы</h3>
+<p>Для одного пассажира экономклассом туда и обратно. Показано среднее по нескольким предложениям на разные даты на странице направления Авиасейлс. В подборку входят варианты «Самый дешёвый» и «Удобный». Дата сбора — 24 декабря 2026 года. Цены не привязаны к затмению. Реальная стоимость может отличаться. При отсутствии двух предложений среднюю цену не показываем.</p>
+<p>Для городов без собственного аэропорта указан ближайший с регулярными рейсами. Расстояние измерено по прямой. Проверьте маршрут и доступность аэропорта на дату поездки.</p>
+<h3 id="weatherSection">Климат в месяц затмения</h3>
+<p>Средние значения за 2001–2020 годы по данным <a href="https://power.larc.nasa.gov/docs/services/aws/" target="_blank" rel="noopener noreferrer">NASA POWER</a> (MERRA-2 и SYN1deg). Ячейка 1° × 1° может включать горы и море. Температура и относительная влажность измеряются на высоте 2 м, ветер — 10 м. Для этих трёх параметров показаны среднесуточные значения за выбранный месяц.</p>
+<p>Два кольца описывают весь световой день. Первое показывает, какая часть неба в среднем свободна от облаков днём. Второе — сколько в среднем за месяц было ясных дней, когда дневная облачность меньше 10%. Делим сумму таких дней за 20 лет на 20. Поэтому число может быть дробным. Для февраля учитываем високосные годы. Прочерк означает, что дневных данных нет. Эти числа не предсказывают погоду в момент затмения.</p>
+<h3>Правила въезда</h3>
+<p>Для короткой туристической поездки с обычным загранпаспортом РФ, по состоянию на 22 декабря 2026 года. Показан один из вариантов въезда. Сроки и условия могут измениться. До покупки билетов проверьте требования в консульстве и оцените безопасность поездки.</p>
+<p><a href="https://en.wikipedia.org/w/index.php?title=Visa_requirements_for_Russian_citizens&amp;oldid=1392790249" target="_blank" rel="noopener noreferrer">Условия по странам</a> · <a href="https://github.com/imorte/passport-index-data" target="_blank" rel="noopener noreferrer">Passport Index</a> · <a href="https://www.visa2egypt.gov.eg/eVisa/FAQ?lang=en" target="_blank" rel="noopener noreferrer">Египет</a> · <a href="https://www.exteriores.gob.es/Consulados/moscu/ru/ServiciosConsulares/Paginas/Consular/Visados-Schengen.aspx" target="_blank" rel="noopener noreferrer">Испания</a></p>
+<h3>Карта и безопасность</h3>
+<p>Границы, рельеф и города предоставлены <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a>. Границы схематичны. Подпись города отмечает выбранную точку. Населённые пункты и названия также взяты из <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>). Выборка и русские названия адаптированы. Аэропорты — <a href="https://ourairports.com/data/" target="_blank" rel="noopener noreferrer">OurAirports</a>. Численность населения приведена по данным разных лет и используется для сортировки.</p>
+<p>Для наблюдения используйте специальные солнечные фильтры ISO 12312-2. Обычные солнцезащитные очки не подходят.</p>
+</div></dialog>
+<script id="vendor">/*LIBS*/</script>
+<script>
+'use strict';
+/*DATA*/
+/*APP*/
+</script>
+</body></html>
