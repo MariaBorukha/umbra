@@ -604,7 +604,7 @@ h1{font-size:clamp(22px,6.65vw,34px);align-self:start;margin-top:7px}
 }
 </style>
 </head>
-<body><div id="loader" role="status"><b class="disk T"></b>Загружаем атлас…</div>
+<body><div id="loader" role="status"><b class="disk T"></b><span>Загружаем атлас…</span></div>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
 <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-4v.4"/></symbol>
@@ -782,24 +782,71 @@ function unpack(s){
  for(let i=0;i<bytes.length;i++)a[i]=bytes.charCodeAt(i);
  return fflate.inflateSync(a)
 }
-// Reuse the read-only geographic and climate assets of the original atlas.
-async function asset(name,kind){
- const response=await fetch(name==='noon.deflate'?name:'../'+name);
- if(!response.ok)throw Error(name+' '+response.status);
- if(kind==='jpeg'){
-   const blob=await response.blob();
-   return new Promise((resolve,reject)=>{
-     const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.readAsDataURL(blob)
-   })
- }
- return kind==='text'?response.text():new Uint8Array(await response.arrayBuffer())
+// Fetch the small datasets before the large atlas. Keep transient failures
+// isolated to one asset and retry interrupted response bodies as well as headers.
+const loading=document.querySelector('#loader span');
+const progress=new Map(),expected=13155728+3888000+1555200+421384;
+function received(name,bytes){
+ progress.set(name,bytes);
+ const total=Array.from(progress.values()).reduce((a,b)=>a+b,0);
+ loading.textContent='Загружаем атлас · '+Math.min(99,Math.floor(total*100/expected))+'%'
 }
-const [atlasPayload,atlas,weather,dayBytes,compressedNoon]=await Promise.all([
- asset('atlas.json','text'),asset('relief.jpg','jpeg'),asset('climate.bin'),asset('clear-days.bin'),asset('noon.deflate')
+async function asset(name,length){
+ const url=name==='noon.deflate'?name:'../'+name;
+ for(let attempt=0;;attempt++){
+   const controller=new AbortController();
+   let timer;
+   const extend=()=>{
+     clearTimeout(timer);
+     timer=setTimeout(()=>controller.abort(),90000)
+   };
+   try{
+     extend();
+     const response=await fetch(url,{signal:controller.signal,cache:attempt?'reload':'default'});
+     if(!response.ok)throw Error(name+' '+response.status);
+     if(!length)return await response.blob();
+     const data=new Uint8Array(length);
+     if(!response.body?.getReader){
+       const bytes=new Uint8Array(await response.arrayBuffer());
+       if(bytes.length!==length)throw Error('Incomplete '+name);
+       received(name,bytes.length);return bytes
+     }
+     const reader=response.body.getReader();
+     let offset=0;
+     for(;;){
+       const {done,value}=await reader.read();
+       if(done)break;
+       extend();
+       data.set(value,offset);offset+=value.byteLength;received(name,offset)
+     }
+     if(offset!==length)throw Error('Incomplete '+name);
+     return data
+   }catch(err){
+     if(attempt>=2)throw err;
+     if(length)loading.textContent='Повторяем загрузку…';
+     await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)))
+   }finally{clearTimeout(timer)}
+ }
+}
+const [compressedNoon,dayBytes,weather]=await Promise.all([
+ asset('noon.deflate',421384),asset('clear-days.bin',1555200),asset('climate.bin',3888000)
 ]);
 const noonBytes=fflate.inflateSync(compressedNoon);
+const atlasPayload=new TextDecoder().decode(await asset('atlas.json',13155728));
 const geo=JSON.parse(atlasPayload);
-if(geo.events.length!==168||weather.length!==3888000||dayBytes.length!==1555200)throw Error('Incomplete atlas');
+if(geo.events.length!==168)throw Error('Incomplete atlas');
+// Relief is optional. The vector globe remains usable while the image loads.
+let atlas=null;
+async function loadTerrain(){
+ try{
+   const blob=await asset('relief.jpg');
+   atlas=await new Promise((resolve,reject)=>{
+     const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.readAsDataURL(blob)
+   });
+   setupTerrain(atlas);
+   if(!animation&&!pointers.size)paint(false)
+ }catch{console.warn('Рельеф недоступен. Используется векторная карта.')}
+}
 
 const ncells=777600;
 function cell(lon,lat,m){
@@ -2459,7 +2506,7 @@ q.onkeydown=e=>{
 document.addEventListener('pointerdown',e=>{if(!$('searchBox').contains(e.target))closeList()});
 document.addEventListener('focusin',e=>{if(!$('searchBox').contains(e.target))closeList()});
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!info.open&&!$('locations').open&&!$('favorites').open&&document.activeElement!==q){e.preventDefault();q.focus()}});
-renderRail();choose(1,true);resize();setupTerrain(atlas);
+renderRail();choose(1,true);resize();if(atlas)setupTerrain(atlas);else loadTerrain();
 window.addEventListener('resize',()=>{resize();reveal(true)});
 document.fonts.ready.then(()=>{resize();reveal(true)});
 

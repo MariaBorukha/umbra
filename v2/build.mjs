@@ -22,15 +22,18 @@ const map=read('map.js')
   .replace('/*DETAIL*/',()=>detail)
   .replace('/*CLOUD*/',()=>read('cloud.js'));
 const ui=read('ui.js').replace('/*CARDS*/',()=>read('cards.js'));
+const loader=read('load.js')
+  .replaceAll('__SIZE_ATLAS__',String(Buffer.byteLength(read('../atlas.json'))))
+  .replaceAll('__SIZE_NOON__',String(read('noon.deflate',null).length));
 const online=read('dataset.js')
-  .replace(/const atlasPayload=.*?const ncells=/s,()=>read('load.js')+'\nconst ncells=')
+  .replace(/const atlasPayload=.*?const ncells=/s,()=>loader+'\nconst ncells=')
   .replace("const dayBytes=unpack('__DAYS__');",'');
 for(const web of [false,true]){
  const html=read('shell.html')
    .replace('/*STYLE*/',()=>read('../fonts.css')+read('ui.css'))
    .replace('/*DATA*/',()=>[web?'(async()=>{':'',web?online:packed,extras,web?'':noon,noonView,read('local.js')].join('\n'))
    .replace('/*APP*/',()=>map+'\n'+ui+(web?"\ndocument.getElementById('loader').remove();})().catch(err=>{console.error(err);document.getElementById('loader').textContent='Не удалось загрузить карту. Проверьте соединение и обновите страницу.'});":''))
-   .replace('<body>',()=>web?'<body><div id="loader" role="status"><b class="disk T"></b>Загружаем атлас…</div>':'<body>')
+   .replace('<body>',()=>web?'<body><div id="loader" role="status"><b class="disk T"></b><span>Загружаем атлас…</span></div>':'<body>')
    .replace('/*LIBS*/',()=>read('../vendor.js'))
    .replace('</body>',()=>'<!--\n'+read('../LICENSES.txt')+'\n-->\n</body>');
  const f=web?'index.html':(process.argv[2]||'umbra-v2.html');

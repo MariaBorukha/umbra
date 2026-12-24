@@ -188,6 +188,6 @@ q.onkeydown=e=>{
 document.addEventListener('pointerdown',e=>{if(!$('searchBox').contains(e.target))closeList()});
 document.addEventListener('focusin',e=>{if(!$('searchBox').contains(e.target))closeList()});
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!info.open&&!$('locations').open&&!$('favorites').open&&document.activeElement!==q){e.preventDefault();q.focus()}});
-renderRail();choose(1,true);resize();setupTerrain(atlas);
+renderRail();choose(1,true);resize();if(atlas)setupTerrain(atlas);else loadTerrain();
 window.addEventListener('resize',()=>{resize();reveal(true)});
 document.fonts.ready.then(()=>{resize();reveal(true)});
