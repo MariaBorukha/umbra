@@ -17,7 +17,9 @@ const data=read('dataset.js')
   .replace('__DAYS__',()=>gz(days))
   .replace('__CLIMATE__',()=>gz(weather))
   .replace('__RELIEF__',()=>b64('relief.jpg'));
+const borders=read('borders.js').replace('/*ADMIN_LINES*/',()=>read('admin-lines.json').trim());
 const map=read('map.js')
+  .replace('/*BORDERS*/',()=>borders)
   .replace('/*LOOKUP*/',()=>read('lookup.js'))
   .replace('/*FAST*/',()=>read('fast.js'))
   .replace('/*DETAIL*/',()=>read('detail.js'));

@@ -80,6 +80,9 @@ h1 span{display:block;color:#a6b0c1;font-weight:410}
 #more svg{width:16px}
 #legend,.tools{background:#0b111bec;border:1px solid #ffffff21;display:flex;align-items:center;box-shadow:0 6px 18px #02050840}
 #legend{position:absolute;bottom:15px;padding:10px 16px;border-radius:24px;gap:20px;left:var(--cx,50%);transform:translateX(-50%);pointer-events:none;font-size:12.5px;color:#c4cfe0;white-space:nowrap}
+#borderKey{position:absolute;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%);background:#0b111be8;border:1px solid #ffffff26;border-radius:20px;padding:5px 10px;display:flex;gap:6px;align-items:center;color:#eedaff}
+#borderKey[hidden]{display:none}
+#borderKey em{width:24px;border-top:2px dashed currentColor}
 #legend>span{display:flex;align-items:center;gap:7px}
 #legend i{width:22px;height:7px;border-radius:3px;background:#c08a4066;border:1px solid #daa66b66;position:relative}
 #bandKey i{background:#f0a74496;border-color:#ffc471bb}
@@ -443,7 +446,7 @@ h1{font-size:clamp(22px,6.65vw,34px);align-self:start;margin-top:7px}
 <button id="minus" aria-label="Отдалить" title="Отдалить"><svg><use href="#i-minus"/></svg></button>
 <button id="reset" aria-label="Вернуться к затмению" title="Вернуться к затмению"><svg><use href="#i-reset"/></svg></button>
 </div></div>
-<div id="legend"><span id="bandKey"><i></i><span id="bandText">Полная фаза</span></span><span id="partialKey"><i></i>Частная фаза</span><button id="peakKey" title="Показать максимум затмения"><em></em>Максимум</button><button id="durationKey" aria-label="Самая долгая центральная фаза"><em></em><span>Дольше всего</span></button></div>
+<div id="legend"><button id="borderKey" hidden aria-label="Спорная граница. Открыть пояснение"><em></em>Спорная граница</button><span id="bandKey"><i></i><span id="bandText">Полная фаза</span></span><span id="partialKey"><i></i>Частная фаза</span><button id="peakKey" title="Показать максимум затмения"><em></em>Максимум</button><button id="durationKey" aria-label="Самая долгая центральная фаза"><em></em><span>Дольше всего</span></button></div>
 </main>
 <footer>
 <div class="timelineTitle"><h2>Календарь затмений</h2><span class="range">2027 — 2100</span>
@@ -482,6 +485,7 @@ h1{font-size:clamp(22px,6.65vw,34px);align-self:start;margin-top:7px}
 <p>Для короткой туристической поездки с обычным загранпаспортом РФ, по состоянию на 22 декабря 2026 года. Показан один из вариантов въезда. Сроки и условия могут измениться. До покупки билетов проверьте требования в консульстве и оцените безопасность поездки.</p>
 <p><a href="https://en.wikipedia.org/w/index.php?title=Visa_requirements_for_Russian_citizens&amp;oldid=1392790249" target="_blank" rel="noopener noreferrer">Условия по странам</a> · <a href="https://github.com/imorte/passport-index-data" target="_blank" rel="noopener noreferrer">Passport Index</a> · <a href="https://www.visa2egypt.gov.eg/eVisa/FAQ?lang=en" target="_blank" rel="noopener noreferrer">Египет</a> · <a href="https://www.exteriores.gob.es/Consulados/moscu/ru/ServiciosConsulares/Paginas/Consular/Visados-Schengen.aspx" target="_blank" rel="noopener noreferrer">Испания</a></p>
 <h3>Карта и безопасность</h3>
+<p id="borderNote">Пунктир показывает границу, на которую претендует Россия, по внешнему контуру Донецкой, Луганской, Запорожской и Херсонской областей. Точками показана международно признанная граница России и Украины на этом участке. Линия фронта не показана. Коды стран в карточках сохранены по исходным справочникам.</p>
 <p>Границы, рельеф и города предоставлены <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a>. Границы схематичны. Подпись города отмечает выбранную точку. Населённые пункты и названия также взяты из <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>). Выборка и русские названия адаптированы. Аэропорты — <a href="https://ourairports.com/data/" target="_blank" rel="noopener noreferrer">OurAirports</a>. Численность населения приведена по данным разных лет и используется для сортировки.</p>
 <p>Для наблюдения используйте специальные солнечные фильтры ISO 12312-2. Обычные солнцезащитные очки не подходят.</p>
 </div></dialog>
@@ -632,7 +636,7 @@ const $=id=>document.getElementById(id);
 const {world,events,labels,cities,visas}=geo;
 const map=$('map'),front=$('globe'),back=$('base'),ctx=front.getContext('2d'),g=back.getContext('2d');
 const countryList=topojson.feature(world,world.objects.countries).features;
-const mesh=topojson.mesh(world,world.objects.countries,(a,b)=>a!==b);
+const mesh=nationalBorders(world,labels);
 
 const labelOrder=labels.map((v,i)=>i).sort((a,b)=>labels[b][4]-labels[a][4]);
 const byCode=Object.fromEntries(labels.map((v,i)=>[v[0],i]));
@@ -753,8 +757,90 @@ function resize(){
 // as the land mask at every zoom, including islands and antimeridian crossings.
 const coarse=geo.coarse;
 const briefLand=topojson.feature(coarse,coarse.objects.land);
-const briefBorders=topojson.mesh(coarse,coarse.objects.countries,(a,b)=>a!==b);
+const briefBorders=nationalBorders(coarse,labels);
 const land=topojson.feature(world,world.objects.land);
+// Keep country codes and the travel data in atlas.json independent of the map.
+// The two differently styled boundaries are drawn once, above all terrain modes.
+function nationalBorders(t,labels){
+ const ru=labels.findIndex(l=>l[0]==='RU'),ua=labels.findIndex(l=>l[0]==='UA');
+ return topojson.mesh(t,t.objects.countries,(a,b)=>{
+   const i=a.properties.index,j=b.properties.index;
+   return a!==b && !(i===ru&&j===ua || i===ua&&j===ru)
+ })
+}
+
+function borderView(t,west){
+ const ru=byCode.RU,ua=byCode.UA;
+ const country=i=>t.objects.countries.geometries.find(g=>g.properties.index===i);
+ const lines=coordinates=>({type:'MultiLineString',coordinates});
+ const arc=id=>topojson.feature(t,{type:'LineString',arcs:[id]}).geometry.coordinates;
+ const main=country(ua).arcs[0][0],russia=country(ru).arcs.flat(2);
+ // Start at the northern end of the mainland border. The overview ring
+ // starts at the Sea of Azov instead. Both datasets run clockwise.
+ const start=main.findIndex(id=>russia.includes(~id)&&arc(id)[0][1]>50);
+ const [eastId,azovId,crimeaId,blackId,...rest]=main.slice(start).concat(main.slice(0,start));
+ const east=arc(eastId),azov=arc(azovId),crimea=arc(crimeaId),black=arc(blackId);
+ // Snap the admin-1 endpoints to this scale's admin-0 border and shores.
+ function split(points,[x,y]){
+   let score=Infinity,index,join;
+   for(let j=1;j<points.length;j++){
+     const [a,b]=points[j-1],dx=points[j][0]-a,dy=points[j][1]-b;
+     const f=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy)));
+     const u=a+f*dx,v=b+f*dy,d=(x-u)**2+(y-v)**2;
+     if(d<score){score=d;index=j;join=[u,v]}
+   }
+   if(score>.05**2)throw Error('Boundary endpoint outside atlas coastline');
+   const left=points.slice(0,index),right=points.slice(index);
+   if(Math.hypot(left.at(-1)[0]-join[0],left.at(-1)[1]-join[1])<.0005)join=left.pop();
+   else if(Math.hypot(right[0][0]-join[0],right[0][1]-join[1])<.0005)join=right.shift();
+   return [[...left,join],[join,...right]]
+ }
+ const [inland,spit]=west;
+ const [north,recognized]=split(east,inland.at(-1));
+ const [south,tail]=split(black,spit[0]);
+ const [tip,shore]=split(tail,spit.at(-1));
+ const [estuary,remainder]=split(shore,inland[0]);
+ const outer=[remainder[0],...inland.slice(1,-1),recognized[0]];
+ const crossing=[tip[0],tip.at(-1)];
+ // Follow the existing coast on each side of the estuary. Never bridge water.
+ const islands=country(ua).arcs.slice(1).map(p=>p[0][0]).filter(id=>arc(id)[0][0]>31);
+ const coast=[azov,south,estuary,...islands.map(arc)];
+ const ring=[recognized,azov,crimea,south,crossing,estuary,outer].flatMap(a=>a.slice(0,-1));
+ ring.push(ring[0]);
+ const area={type:'MultiPolygon',coordinates:[[ring],...islands.map(id=>[arc(id)])]};
+ const remaining=russia.filter(id=>id!==~eastId&&id!==~crimeaId);
+ const selected={
+   [ru]:lines([north,...remaining.map(arc),...coast]),
+   [ua]:lines([north,remainder,tip,...rest.map(arc),
+     ...country(ua).arcs.slice(1).flat(2).filter(id=>!islands.includes(id)).map(arc)]),
+   disputed:lines(coast)
+ };
+ return {north:line(north),recognized:line(recognized),claim:lines([outer,crossing]),area,selected}
+}
+const adminLines={"fine":[[[31.9649,46.7221],[32.072,46.7468],[32.1122,46.7352],[32.1716,46.7467],[32.2349,46.8093],[32.3432,46.7946],[32.3893,46.8395],[32.4443,46.8471],[32.4697,46.8314],[32.5226,46.8331],[32.5426,46.8742],[32.6407,46.8596],[32.7086,46.8238],[32.8283,46.8279],[32.9408,46.8619],[32.8265,46.868],[32.807,46.8823],[32.9243,46.9027],[32.959,46.925],[33.0102,46.9362],[33.0055,46.9502],[32.9571,46.9536],[32.9512,46.9857],[32.9749,47.0002],[33.025,46.9699],[33.0617,47.0153],[33.0136,47.0511],[32.9218,47.0773],[32.915,47.1035],[32.9762,47.1868],[33.0359,47.1779],[33.0839,47.2089],[33.1206,47.2024],[33.1361,47.2243],[33.1051,47.2724],[33.1206,47.3494],[33.0963,47.3849],[33.0427,47.3901],[33.0261,47.4087],[33.0589,47.4522],[33.0851,47.4153],[33.1301,47.4226],[33.1112,47.5031],[33.1186,47.5237],[33.0893,47.548],[33.0893,47.5829],[33.2834,47.5393],[33.3394,47.4951],[33.366,47.5144],[33.4853,47.5327],[33.4943,47.5642],[33.5629,47.5754],[33.5888,47.56],[33.5753,47.5376],[33.5844,47.5147],[33.6243,47.5116],[33.6544,47.4868],[33.9018,47.5145],[34.0582,47.4807],[34.1575,47.4739],[34.4459,47.5229],[34.5946,47.5686],[34.7299,47.5392],[34.9073,47.5244],[34.9298,47.5708],[34.8958,47.6009],[34.9444,47.7462],[34.8863,47.7601],[34.9019,47.8308],[34.8081,47.8775],[34.8198,47.9067],[34.9073,47.9344],[34.9163,47.9472],[34.9084,47.9667],[34.857,47.9784],[34.8422,48.0066],[34.8134,48.0155],[34.8402,48.0413],[34.8465,48.0773],[34.8359,48.1086],[34.8514,48.1227],[34.8699,48.1193],[34.8731,48.0903],[34.886,48.0809],[34.9431,48.081],[35.0174,48.1166],[35.1181,48.1291],[35.1646,48.1191],[35.2546,48.1297],[35.34,48.104],[35.5148,48.0794],[35.6043,48.1163],[35.6741,48.127],[35.7323,48.0959],[35.7862,48.0878],[35.8089,48.0668],[35.9592,48.0907],[35.9709,48.0805],[35.9746,48.0286],[36.0447,48.0433],[36.0213,48.0042],[36.0531,47.993],[36.0591,47.9511],[36.1176,47.9387],[36.1178,47.9094],[36.0984,47.8734],[36.0596,47.8706],[36.0982,47.8355],[36.16,47.8397],[36.1935,47.8635],[36.2067,47.8606],[36.2149,47.8303],[36.286,47.8133],[36.3184,47.8152],[36.3612,47.8399],[36.392,47.8257],[36.5761,47.8442],[36.5695,47.8674],[36.533,47.8836],[36.5344,47.905],[36.634,47.9243],[36.6134,47.957],[36.5766,47.9707],[36.5806,48.0732],[36.6651,48.0881],[36.7237,48.0756],[36.7506,48.0526],[36.839,48.0345],[36.8926,48.0676],[36.8719,48.1674],[36.9272,48.2015],[36.904,48.2977],[36.8586,48.3183],[36.82,48.3144],[36.8118,48.3257],[36.819,48.3574],[36.8089,48.4131],[36.8472,48.434],[36.835,48.4455],[36.8355,48.4763],[36.8586,48.4927],[36.8542,48.5165],[36.891,48.534],[36.8874,48.5736],[36.8192,48.5782],[36.7951,48.5348],[36.7485,48.5309],[36.7493,48.564],[36.79,48.6012],[36.7304,48.6092],[36.7109,48.6496],[36.6925,48.7818],[36.7183,48.7893],[36.8204,48.7724],[36.8909,48.8009],[37.0289,48.7608],[37.0309,48.7743],[36.9984,48.7883],[37.0185,48.8137],[37.0628,48.8116],[37.0887,48.8424],[37.1341,48.8222],[37.1705,48.8256],[37.1812,48.8315],[37.1807,48.8613],[37.2209,48.8976],[37.311,48.923],[37.3059,48.9636],[37.2918,48.9799],[37.3488,49.0156],[37.3738,49.0525],[37.6096,49.1502],[37.5902,49.1753],[37.5049,49.184],[37.541,49.2252],[37.6431,49.2283],[37.8169,49.2055],[37.839,49.2104],[37.8473,49.2317],[37.9113,49.2686],[37.9296,49.2962],[37.8851,49.3131],[37.8857,49.3901],[37.8607,49.4227],[37.8759,49.4425],[37.9105,49.4547],[37.9287,49.4997],[37.9632,49.5201],[37.9532,49.551],[37.9632,49.5665],[37.9445,49.5968],[38.0003,49.6565],[37.9983,49.7155],[37.946,49.7148],[37.94,49.7269],[37.9687,49.7527],[38.0048,49.7505],[38.0452,49.7848],[38.0,49.8226],[38.0801,49.8431],[38.0435,49.8694],[38.0229,49.9091]],[[31.8163,46.483],[31.8517,46.522]]],"coarse":[[[31.9649,46.7221],[32.5426,46.8742],[32.9408,46.8619],[32.807,46.8823],[33.0617,47.0153],[32.915,47.1035],[33.1361,47.2243],[33.0261,47.4087],[33.1301,47.4226],[33.0893,47.5829],[33.3394,47.4951],[33.5629,47.5754],[33.6544,47.4868],[34.9073,47.5244],[34.9444,47.7462],[34.8081,47.8775],[34.9163,47.9472],[34.8134,48.0155],[34.8514,48.1227],[35.9592,48.0907],[36.1176,47.9387],[36.0982,47.8355],[36.5761,47.8442],[36.5806,48.0732],[36.839,48.0345],[36.9272,48.2015],[36.8118,48.3257],[36.8874,48.5736],[36.7485,48.5309],[36.6925,48.7818],[37.0289,48.7608],[37.6096,49.1502],[37.541,49.2252],[37.9113,49.2686],[37.8607,49.4227],[38.0003,49.6565],[37.94,49.7269],[38.0801,49.8431],[38.0229,49.9091]],[[31.8163,46.483],[31.8517,46.522]]]};
+const fineBorders=borderView(world,adminLines.fine),smallBorders=borderView(coarse,adminLines.coarse);
+function disputedPoint(x,y){
+ return x>31&&x<41&&y>45&&y<51&&d3.geoContains(fineBorders.area,[x,y])
+}
+function drawBoundaries(stroke){
+ const view=zoom>1.42?fineBorders:smallBorders;
+ g.save();
+ stroke(view.north,'#cfdeec94',.87);
+ g.setLineDash([.3,3.2]);stroke(view.recognized,'#eaf5ffcf',1.05);
+ g.setLineDash([6,4]);stroke(view.claim,'#24223db3',2.5);stroke(view.claim,'#eedaff',1.3);
+ g.restore();
+ const visible=zoom>=2&&view.claim.coordinates.some(points=>points.some(([x,y])=>{
+   if(isVisible(x,y)<=0)return false;
+   const [px,py]=xy(x,y);
+   return px>=0&&px<=W&&py>=0&&py<=H
+ }));
+ $('borderKey').hidden=!visible
+}
+$('borderKey').onclick=()=>{
+ $('about').click();
+ $('borderNote').scrollIntoView({block:'nearest'})
+};
+
 const hydro=geo.water;
 const rivers=topojson.feature(hydro,hydro.objects.rivers).features;
 const lakes=topojson.feature(hydro,hydro.objects.lakes).features;
@@ -1084,10 +1170,10 @@ const detailGlobe=(()=>{
      return all
    }
    function decodeMap(raw){
-     const {world,coarse,water}=JSON.parse(new TextDecoder().decode(fflate.inflateSync(decode(raw))));
+     const {world,coarse,water,labels}=JSON.parse(new TextDecoder().decode(fflate.inflateSync(decode(raw))));
      const worldMap=t=>({
        land:packMap(topojson.feature(t,t.objects.land)),
-       borders:topojson.mesh(t,t.objects.countries,(a,b)=>a!==b).coordinates.map(r=>({lines:[pack(r,false)]}))
+       borders:nationalBorders(t,labels).coordinates.map(r=>({lines:[pack(r,false)]}))
      });
      hi=worldMap(world);lo=worldMap(coarse);
      rivers=packMap(topojson.feature(water,water.objects.rivers));
@@ -1259,7 +1345,7 @@ const detailGlobe=(()=>{
    const vendor=$('vendor')?.textContent;
    if(!vendor)return false;
    try{
-     const src=new Blob([vendor,'\n;(',workerBody.toString(),')();'],{type:'text/javascript'});
+     const src=new Blob([vendor,'\n;',nationalBorders.toString(),'\n;(',workerBody.toString(),')();'],{type:'text/javascript'});
      const url=URL.createObjectURL(src);
      try{worker=new Worker(url)}finally{URL.revokeObjectURL(url)}
      worker.onerror=e=>{e.preventDefault();fail()};
@@ -1338,6 +1424,7 @@ function terrainFrame(bitmap,fast,legacy){
    stroke(detailed?mesh:briefBorders,'#cfdeec94',.87)
  }
  const e=eventInfo;
+ drawBoundaries(stroke);
  if(e.partial.length){
    fill(poly(e.partial),'rgba(159,153,220,.135)');
    g.setLineDash([4,4]);stroke(line(e.partial),'#cbc4ffb0',1.05);g.setLineDash([])
@@ -1442,21 +1529,38 @@ function layoutMarkers(fast=false){
 }
 const pointPath=d3.geoPath(clip);
 const overview=new Map(topojson.feature(coarse,coarse.objects.countries).features.map(f=>[f.properties.index,f]));
-let selectionPath,selectionKey='',labelTarget=null;
+let selectionPath,selectionStroke,selectionKey='',labelTarget=null;
 function overlay(fast=false){
  if(!spot||!R)return;
  labelTarget=null;ctx.clearRect(0,0,W,H);
  ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.clip();
  if(!fast&&spot.i>=0){
-    const key=[spot.i,lon,lat,R,cx,cy,zoom>1.42].join('|');
+    const view=zoom>1.42?fineBorders:smallBorders;
+    const region=spot.i===byCode.UA&&disputedPoint(spot.x,spot.y)?'disputed':spot.i;
+    const key=[region,lon,lat,R,cx,cy,zoom>1.42].join('|');
     if(key!==selectionKey){
       selectionKey=key;selectionPath=new Path2D();
       const recorder=pointPath.context();
       const feature=countryList[spot.i],small=overview.get(spot.i);
-      pointPath.context(selectionPath)(zoom<=1.42&&small?small:feature);pointPath.context(recorder)
+      pointPath.context(selectionPath);
+      if(region!=='disputed')pointPath(zoom<=1.42&&small?small:feature);
+      selectionStroke=selectionPath;
+      if(view.selected[region]){
+        // Even-odd fill adds the area to RU, subtracts it from UA and
+        // selects it separately on hover. Keep both line styles visible.
+        pointPath(view.area);
+        selectionStroke=new Path2D();
+        pointPath.context(selectionStroke)(view.selected[region])
+      }
+      pointPath.context(recorder)
     }
-    ctx.fillStyle='#ffcb8020';ctx.fill(selectionPath);
-    ctx.strokeStyle='#ffda91';ctx.lineWidth=1.45;ctx.stroke(selectionPath)
+    ctx.fillStyle='#ffcb8020';ctx.fill(selectionPath,view.selected[region]?'evenodd':'nonzero');
+    ctx.strokeStyle='#ffda91';ctx.lineWidth=1.45;ctx.stroke(selectionStroke);
+    if(view.selected[region]){
+      ctx.save();ctx.setLineDash([6,4]);ctx.beginPath();
+      pointPath.context(ctx)(view.claim);pointPath.context(null);
+      ctx.stroke();ctx.restore()
+    }
  }
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.letterSpacing='.65px';
  for(const {title,px,py,size,idx,facing} of labelPositions){

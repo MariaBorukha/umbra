@@ -42,10 +42,10 @@ const detailGlobe=(()=>{
      return all
    }
    function decodeMap(raw){
-     const {world,coarse,water}=JSON.parse(new TextDecoder().decode(fflate.inflateSync(decode(raw))));
+     const {world,coarse,water,labels}=JSON.parse(new TextDecoder().decode(fflate.inflateSync(decode(raw))));
      const worldMap=t=>({
        land:packMap(topojson.feature(t,t.objects.land)),
-       borders:topojson.mesh(t,t.objects.countries,(a,b)=>a!==b).coordinates.map(r=>({lines:[pack(r,false)]}))
+       borders:nationalBorders(t,labels).coordinates.map(r=>({lines:[pack(r,false)]}))
      });
      hi=worldMap(world);lo=worldMap(coarse);
      rivers=packMap(topojson.feature(water,water.objects.rivers));
@@ -217,7 +217,7 @@ const detailGlobe=(()=>{
    const vendor=$('vendor')?.textContent;
    if(!vendor)return false;
    try{
-     const src=new Blob([vendor,'\n;(',workerBody.toString(),')();'],{type:'text/javascript'});
+     const src=new Blob([vendor,'\n;',nationalBorders.toString(),'\n;(',workerBody.toString(),')();'],{type:'text/javascript'});
      const url=URL.createObjectURL(src);
      try{worker=new Worker(url)}finally{URL.revokeObjectURL(url)}
      worker.onerror=e=>{e.preventDefault();fail()};
