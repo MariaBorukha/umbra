@@ -16,7 +16,9 @@ const extras=['safety','fares'].map(name=>'const '+name+"=JSON.parse(new TextDec
 const noon="const noonBytes=unpack('"+b64('noon.deflate')+"');";
 const noonView="if(noonBytes.byteLength!==3110400)throw Error('Missing noon observations');const noon=new DataView(noonBytes.buffer,noonBytes.byteOffset,noonBytes.byteLength);";
 const detail=read('../detail.js').replace("JSON.parse(new TextDecoder().decode(fflate.inflateSync(decode(raw))))","JSON.parse(raw[0]==='{'?raw:new TextDecoder().decode(fflate.inflateSync(decode(raw))))");
+const borders=read('../borders.js').replace('/*ADMIN_LINES*/',()=>read('../admin-lines.json').trim());
 const map=read('map.js')
+  .replace('/*BORDERS*/',()=>borders)
   .replace('/*LOOKUP*/',()=>read('../lookup.js'))
   .replace('/*FAST*/',()=>read('../fast.js'))
   .replace('/*DETAIL*/',()=>detail)

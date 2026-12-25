@@ -34,6 +34,8 @@
 
 ## Астрономия и карта
 
+Пунктир показывает спорную границу по внешнему контуру четырёх областей, точки обозначают международно признанную границу России и Украины на этом участке. [Описание и источник](../README.md#данные-и-ограничения).
+
 [Каталог NASA](https://eclipse.gsfc.nasa.gov/SEcat5/SE2001-2100.html), Eclipse Predictions by Fred Espenak, NASA's GSFC. Использованы таблицы траекторий и элементы Бесселя. Геометрия рассчитана для уровня моря, без рефракции, поправок на лунный край и местный рельеф. Около горизонта и границ полосы возможны расхождения. Сверяйте время и место на [Timeanddate](https://www.timeanddate.com/eclipse/).
 
 Подложка и географические справочники описаны в [документации первой версии](../README.md). Источники — [Natural Earth](https://www.naturalearthdata.com/), [GeoNames](https://www.geonames.org/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), выборка и адаптация названий) и [OurAirports](https://ourairports.com/data/).

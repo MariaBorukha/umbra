@@ -2,7 +2,7 @@ const $=id=>document.getElementById(id);
 const {world,events,labels,cities,visas}=geo;
 const map=$('map'),front=$('globe'),back=$('base'),ctx=front.getContext('2d'),g=back.getContext('2d');
 const countryList=topojson.feature(world,world.objects.countries).features;
-const mesh=topojson.mesh(world,world.objects.countries,(a,b)=>a!==b);
+const mesh=nationalBorders(world,labels);
 
 const labelOrder=labels.map((v,i)=>i).sort((a,b)=>labels[b][4]-labels[a][4]);
 const byCode=Object.fromEntries(labels.map((v,i)=>[v[0],i]));
@@ -50,8 +50,9 @@ function resize(){
 // as the land mask at every zoom, including islands and antimeridian crossings.
 const coarse=geo.coarse;
 const briefLand=topojson.feature(coarse,coarse.objects.land);
-const briefBorders=topojson.mesh(coarse,coarse.objects.countries,(a,b)=>a!==b);
+const briefBorders=nationalBorders(coarse,labels);
 const land=topojson.feature(world,world.objects.land);
+/*BORDERS*/
 const hydro=geo.water;
 const rivers=topojson.feature(hydro,hydro.objects.rivers).features;
 const lakes=topojson.feature(hydro,hydro.objects.lakes).features;
@@ -159,6 +160,7 @@ function terrainFrame(bitmap,fast,legacy){
  }
  const e=eventInfo;
  if(heatEnabled)paintCloud(g,+e.date.slice(5,7),fast);
+ drawBoundaries(stroke);
  if(e.partial.length){
    fill(poly(e.partial),'rgba(159,153,220,.135)');
    g.setLineDash([4,4]);stroke(line(e.partial),'#cbc4ffb0',1.05);g.setLineDash([])
@@ -263,21 +265,38 @@ function layoutMarkers(fast=false){
 }
 const pointPath=d3.geoPath(clip);
 const overview=new Map(topojson.feature(coarse,coarse.objects.countries).features.map(f=>[f.properties.index,f]));
-let selectionPath,selectionKey='',labelTarget=null;
+let selectionPath,selectionStroke,selectionKey='',labelTarget=null;
 function overlay(fast=false){
  if(!spot||!R)return;
  labelTarget=null;ctx.clearRect(0,0,W,H);
  ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.clip();
  if(!fast&&spot.i>=0&&(!picked||spot!==home)){
-    const key=[spot.i,lon,lat,R,cx,cy,zoom>1.42].join('|');
+    const view=zoom>1.42?fineBorders:smallBorders;
+    const region=spot.i===byCode.UA&&disputedPoint(spot.x,spot.y)?'disputed':spot.i;
+    const key=[region,lon,lat,R,cx,cy,zoom>1.42].join('|');
     if(key!==selectionKey){
       selectionKey=key;selectionPath=new Path2D();
       const recorder=pointPath.context();
       const feature=countryList[spot.i],small=overview.get(spot.i);
-      pointPath.context(selectionPath)(zoom<=1.42&&small?small:feature);pointPath.context(recorder)
+      pointPath.context(selectionPath);
+      if(region!=='disputed')pointPath(zoom<=1.42&&small?small:feature);
+      selectionStroke=selectionPath;
+      if(view.selected[region]){
+        // Even-odd fill adds the area to RU, subtracts it from UA and
+        // selects it separately on hover. Keep both line styles visible.
+        pointPath(view.area);
+        selectionStroke=new Path2D();
+        pointPath.context(selectionStroke)(view.selected[region])
+      }
+      pointPath.context(recorder)
     }
-    ctx.fillStyle='#ffcb8020';ctx.fill(selectionPath);
-    ctx.strokeStyle='#ffda91';ctx.lineWidth=1.45;ctx.stroke(selectionPath)
+    ctx.fillStyle='#ffcb8020';ctx.fill(selectionPath,view.selected[region]?'evenodd':'nonzero');
+    ctx.strokeStyle='#ffda91';ctx.lineWidth=1.45;ctx.stroke(selectionStroke);
+    if(view.selected[region]){
+      ctx.save();ctx.setLineDash([6,4]);ctx.beginPath();
+      pointPath.context(ctx)(view.claim);pointPath.context(null);
+      ctx.stroke();ctx.restore()
+    }
  }
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.letterSpacing='.65px';
  for(const {title,px,py,size,idx,facing} of labelPositions){
