@@ -2079,6 +2079,17 @@ function drawMapDetails(fast,cap){
 // Thin shared arcs only while moving. The exact endpoints are shared by
 // neighbouring countries. Picking and settled frames use the source data.
 function motionAtlas(source){
+ // TopoJSON stores the first point followed by deltas. For a closed arc,
+ // accumulate twice its signed area relative to the first point. If thinning
+ // reverses an island, D3 fills its spherical complement, including the ocean.
+ function ringArea(arc){
+   let x=0,y=0,area=0;
+   for(let i=1;i<arc.length;i++){
+     const [dx,dy]=arc[i];
+     area+=x*dy-y*dx;x+=dx;y+=dy
+   }
+   return x===0&&y===0?area:null
+ }
  const arcs=source.arcs.map(arc=>{
    if(arc.length<6)return arc;
    const out=[arc[0]];
@@ -2089,7 +2100,10 @@ function motionAtlas(source){
        out.push([dx,dy]);dx=dy=0
      }
    }
-   return out.length>=4?out:arc
+   if(out.length<4)return arc;
+   const area=ringArea(out);
+   if(area!==null&&area*ringArea(arc)<=0)return arc;
+   return out
  });
  return {...source,arcs}
 }
