@@ -1495,7 +1495,11 @@ body:has(#umbra-sphere[open]){overflow:hidden}
  text-align:center;justify-items:center;padding:24px 16px;
  background:var(--paper);color:var(--ink)
 }
-.loadIntro{grid-row:2;display:grid;justify-items:center;gap:12px}
+.loadMain{grid-row:2}
+.loadQuote{margin:clamp(28px,6vh,52px) 0 0;text-wrap:balance}
+.loadQuote blockquote{margin:0 auto;max-width:38ch;line-height:1.45;font-size:clamp(15px,1.3vw,17px)}
+.loadQuote figcaption{color:var(--sub);font-size:13px;margin-top:6px}
+.loadIntro{display:grid;justify-items:center;gap:12px}
 .loadBrand{display:flex;align-items:center;gap:12px;font-size:30px;font-weight:625;letter-spacing:-1.6px}
 .eclipseMark,.eclipseMark .moon{width:24px;height:24px;display:block;border-radius:50%}
 .eclipseMark{background:#c19a66}
@@ -1511,12 +1515,34 @@ body:has(#umbra-sphere[open]){overflow:hidden}
 .loadLinks a:hover,.loadLinks a:focus-visible{color:var(--aqua);text-decoration:underline}
 </style></head>
 <body><div id="loader" role="status">
- <div class="loadIntro">
-  <div class="loadBrand"><span class="eclipseMark" aria-hidden="true"><i class="moon"></i></span>Умбра</div>
-  <span id="loadStatus">Загружаем карту…</span>
+ <div class="loadMain">
+  <div class="loadIntro">
+   <div class="loadBrand"><span class="eclipseMark" aria-hidden="true"><i class="moon"></i></span>Умбра</div>
+   <span id="loadStatus">Загружаем карту…</span>
+  </div>
+  <figure class="loadQuote" hidden><blockquote></blockquote><figcaption></figcaption></figure>
+  <script>
+  (()=>{
+    const lines=[
+      ['Погасли последние лучи, и вокруг Солнца вспыхнула корона…','Мария Митчелл · затмение 1878 года'],
+      ['Яркий лик Солнца сменяется чёрным диском Луны','Фред Эспенак о полном затмении'],
+      ['По краям останется светлое кольцо','Василий Витковский о кольцеобразном затмении']
+    ];
+    let i=0;
+    try{
+      const next=Number(sessionStorage.getItem('umbra.quote'));
+      if(Number.isInteger(next)&&next>=0&&next<lines.length)i=next;
+      sessionStorage.setItem('umbra.quote',String((i+1)%lines.length))
+    }catch{ i=Math.floor(Math.random()*lines.length) }
+    const note=document.querySelector('#loader .loadQuote');
+    note.querySelector('blockquote').textContent='«'+lines[i][0]+'»';
+    note.querySelector('figcaption').textContent=lines[i][1];
+    note.hidden=false
+  })()
+  </script>
  </div>
  <div class="loadFoot"><noscript><style>
-    .loadIntro,.app{display:none}#loader .loadFoot{grid-row:2;max-width:42rem}
+    .loadMain,.app{display:none}#loader .loadFoot{grid-row:2;max-width:42rem}
     </style><strong>Умбра · Карта солнечных затмений 2027–2100</strong>
     <p>Для глобуса нужен JavaScript. Календарь и сравнение мест по датам доступны без него.</p></noscript><p class="loadLinks"><a href="calendar.html">Календарь затмений</a>
     <a href="eclipses/2027-08-02.html">2 августа 2027 года</a></p></div>
