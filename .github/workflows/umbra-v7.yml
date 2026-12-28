@@ -101,7 +101,7 @@ jobs:
 
               browser = await pw.chromium.launch(executable_path=shutil.which('google-chrome') or pw.chromium.executable_path,
                   args=['--mute-audio', '--disable-background-networking', '--disable-sync'])
-              page = await browser.new_page(viewport=dict(width=1440,height=900), offline=True,
+              page = await browser.new_page(viewport=dict(width=1440,height=900), device_scale_factor=2, offline=True,
                                             service_workers='block', reduced_motion='reduce')
               await page.context.route('**/*', serve)
               page.on('pageerror', lambda e: errors.append(str(e)[:160]))
@@ -123,7 +123,10 @@ jobs:
                   ready.set()
               await loader.wait_for(state='hidden')
               await expect(page.locator('#selection .country')).to_have_text('Малага')
+              await page.click('#menuToggle')
               await page.click('#reset')
+              await expect(page.locator('#menu')).to_be_hidden()
+              await expect(page.locator('#selection .country')).to_have_text('Малага')
               await expect(page.locator('#map')).to_have_attribute('data-zoom', '1.000')
               box = await page.locator('#globe').bounding_box()
               x, y = box['x']+box['width']/2, box['y']+box['height']/2
@@ -144,7 +147,11 @@ jobs:
                     if(p[i+1]>p[i]+30 && p[i+2]>p[i+1])ocean++;
                     if(p[i]>p[i+1]+35 && p[i]>p[i+2]+35)red++;
                   }
-                  samples.push([stage,ocean/(n||1),red/(n||1),performance.now()]);
+                  const sharp=[base,globe].every(el=>{
+                    const t=el.getContext('2d').getTransform();
+                    return el.width===el.offsetWidth*2 && el.height===el.offsetHeight*2 && t.a===2 && t.d===2;
+                  });
+                  samples.push([stage,ocean/(n||1),red/(n||1),performance.now(),sharp]);
                   if(stage==='release')stage='settling';
                   requestAnimationFrame(read);
                 }
@@ -161,9 +168,26 @@ jobs:
                 return up && last[3]-up[3]>250 && samples.slice(-3).every(f=>f[1]===last[1] && f[2]===last[2]);
               }""", timeout=5000)
               frames = await page.evaluate('samples')
+              await page.click('#placeToggle')
+              await expect(page.locator('#placeBrief')).to_be_hidden()
+              await expect(page.locator('#deck')).to_be_hidden()
+              await page.click('#placeToggle')
+              await expect(page.locator('#selection .country')).to_have_text('Малага')
+              await page.click('#placeClose')
+              await expect(page.locator('#placePane')).to_be_hidden()
+              await page.mouse.move(box['x'] + box['width']*.64, y)
+              first = await page.evaluate("""() => new Promise(resolve=>requestAnimationFrame(()=>{
+                const card=document.querySelector('#card .country');
+                resolve(!!card.offsetWidth && getComputedStyle(card).visibility==='visible' &&
+                  !!card.textContent.trim() && !location.hash.includes('place='))
+              }))""")
+              assert first, 'Missing first-frame hover after closing the selected place'
+              await page.mouse.move(1,1)
+              await expect(page.locator('#placePane')).to_be_hidden()
               await browser.close()
               assert {'drag','release','settling'} <= {f[0] for f in frames}
-              for stage, ocean, red, _ in frames:
+              for stage, ocean, red, _, sharp in frames:
+                  assert sharp, f'Globe resolution dropped during {stage}'
                   if ocean<.30 or red>.35:
                       errors.append(f'{stage} — ocean {ocean:.1%}, red {red:.1%}')
                       break
