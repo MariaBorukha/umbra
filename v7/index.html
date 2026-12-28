@@ -149,7 +149,7 @@ header nav button{min-height:36px}
 .details{max-height:100%;overflow:auto;scrollbar-width:thin;padding-block:20px}
 .kind,.stat{display:flex;align-items:center}
 .kind{font-size:15px;gap:12px;color:var(--ochre);font-weight:500;padding-left:2px}
-.kind .disk{font-size:21px}
+#typeIcon{font-size:32px}
 .details .dateHeading{font-size:clamp(42px,4.4vw,74px);letter-spacing:-.065em;font-weight:440;line-height:1.02;margin:16px 0 24px -.035em}
 #eventDate{display:block;white-space:nowrap}
 #eventDate span{display:block;color:#7b8072}
@@ -320,8 +320,8 @@ body:has(dialog[open]){overflow:hidden}
 #modes .small{padding-top:15px;border-top:1px solid var(--rule);margin-top:5px}
 #modes :is(#visas,#green) i{border-radius:50%}
 #modes :is(#visas,#green)[aria-pressed=true] i:after{width:7px;height:7px;left:5px;top:5px;background:white;border-radius:50%;border:0}
-#menu #about{border-top:1px solid var(--rule);border-radius:0;margin-top:8px;padding-bottom:5px}
-#about svg{width:17px}
+#menu #reset{border-top:1px solid var(--rule);border-radius:0;margin-top:8px;padding-bottom:5px}
+#about svg,#reset svg{width:17px}
 #deck,.details{overflow-x:hidden;mask-image:none}
 .details #eventDate.wide{font-size:clamp(36px,3.75vw,64px)}
 #eventExtra,.weather,.extended details{border-top:1px solid var(--rule)}
@@ -527,7 +527,7 @@ body:has(dialog[open]){overflow:hidden}
 }
 @media(min-width:861px) and (max-width:1030px){
  .stat svg{display:none}.stat{font-size:12px}
- .kind{font-size:12px}.kind .disk{font-size:16px}
+ .kind{font-size:12px}
  #compareBar{font-size:13px;gap:12px}
 }
 @media(max-width:860px){
@@ -546,7 +546,7 @@ body:has(dialog[open]){overflow:hidden}
  .eventTitle,.sbs .eventTitle{display:flex;align-items:center;justify-content:space-between;gap:12px}
  .details #eventDate,.details #eventDate.wide,.sbs #eventDate,.sbs #eventDate.wide{font-size:clamp(22px,4.8vw,32px);letter-spacing:-.05em;line-height:1.2;margin:0}
  #eventDate span{display:inline;color:inherit}
- .kind,.sbs .kind{gap:9px;font-size:14px}.kind .disk{font-size:18px}
+ .kind,.sbs .kind{gap:9px;font-size:14px}
  #eventExtra{border-top:none}
  #eventExtra summary{justify-content:flex-start;font-size:13px;color:var(--sub);padding:0;min-height:34px;width:fit-content}
  #eventStats{padding-bottom:6px}
@@ -554,7 +554,7 @@ body:has(dialog[open]){overflow:hidden}
  #eventHelp{padding:0 0 6px}
  .sbs .eventHead{position:sticky;top:0;z-index:4;background:var(--paper);min-height:65px;gap:12px}
  .sbs .eventTitle{flex-direction:column;align-items:start;gap:4px}
- .sbs .kind{font-size:12px}.sbs .kind .disk{font-size:14px}
+ .sbs .kind{font-size:12px}
  #compareBar{gap:12px;font-size:13px}
  #notice{flex-basis:100%;text-align:right}
  #addPlace{font-size:13px;min-height:36px}
@@ -607,7 +607,6 @@ body:has(dialog[open]){overflow:hidden}
  #menuToggle{height:34px}
  #menu{font-size:13px;padding:10px}
  .kind,.sbs .kind{font-size:12px;max-width:42%;line-height:1.15;gap:8px}
- .kind .disk{font-size:16px}
  .details #eventDate.wide,.sbs #eventDate.wide{font-size:5.1vw}
  .tools button{height:32px;width:32px}
  .sbs .summaryBlock{min-height:135px}
@@ -712,7 +711,10 @@ body:has(dialog[open]){overflow:hidden}
 :is(#dateBrief,#placeBrief) strong{font-size:16px;letter-spacing:-.4px;color:var(--ink);font-weight:550}
 :is(#dateBrief,#placeBrief) small{font-size:12px}
 #dateBrief small{color:var(--ochre)}
-#dateBrief i{font-size:21px}
+#dateBrief i{font-size:30px}
+.eventFact{font-size:13px;font-weight:410;color:var(--sub);white-space:nowrap}
+#stage .eventTitle .kind{flex-direction:column;align-items:flex-start;gap:2px;max-width:none;line-height:1.25}
+#eventType{white-space:nowrap}
 #placeBrief b{font-size:17px;font-weight:550;color:var(--aqua);min-width:36px;line-height:36px;background:#e1eee6;text-align:center;border-radius:50%}
 #stage.placeFolded #placePane{max-width:var(--place-width)}
 .placeFolded #placeToggle svg{transform:rotate(180deg)}
@@ -728,6 +730,7 @@ body:has(dialog[open]){overflow:hidden}
 #stage.sbs .cardHeading .country{max-height:3.2em;overflow:auto}
 #stage.sbs #chooseSecond{top:16px}
 @media(min-width:861px){
+ #stage.sbs #placePane{left:var(--edge);right:auto}
  #stage:not(.sbs) .country:not(.long){font-size:clamp(32px,3.35vw,54px)}
  #stage:not(.sbs) .weather .sky{padding-bottom:0}
  #stage:not(.sbs) .score{padding-block:15px}
@@ -775,13 +778,15 @@ body:has(dialog[open]){overflow:hidden}
  #stage .eventHead{padding:0}
  #stage .eventActions{position:static}
  #stage:not(.sbs) .eventTitle{padding-right:35px;gap:8px}
- #stage:not(.sbs) .eventTitle .kind{max-width:39%;line-height:1.12;font-size:12px}
+ #stage:not(.sbs) .eventTitle .kind{font-size:12px}
  #stage:not(.sbs) .eventTitle #eventDate{font-size:clamp(17px,5.25vw,23px)}
  #stage:not(.sbs) .eventTitle #eventDate.wide{font-size:clamp(16px,4.7vw,21px)}
  #stage.folded #panelToggle{height:56px;gap:8px}
  .folded #dateBrief{flex:1;gap:12px}
- .folded #dateBrief span{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:1}
- .folded #dateBrief small{max-width:42%;white-space:normal;line-height:1.12}
+ .folded #dateBrief>span{display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:5px;min-width:0}
+ .folded #dateBrief strong{grid-column:1/-1;font-size:17px}
+ .folded #dateBrief .eventFact:before{content:'· ';color:var(--sub)}
+ .folded #dateBrief .eventFact{font-size:12px}
 
  #stage #panelToggle svg,#stage #placeToggle[aria-expanded=true] svg{transform:rotate(-90deg)}
  #stage.folded #panelToggle svg,#stage #placeToggle[aria-expanded=true] svg{transform:rotate(90deg)}
@@ -830,7 +835,9 @@ body:has(dialog[open]){overflow:hidden}
  .search input{font-size:13px}
  .search svg{display:none}
  #stage.folded #panelToggle{padding:0 10px}
- #dateBrief strong{font-size:14px}
+ .folded #dateBrief strong{font-size:15px}
+ .folded #dateBrief :is(.eventFact,small){font-size:11px}
+ #dateBrief i{font-size:25px}
  .folded #dateBrief{gap:7px}
  #stage.sbs #deck{padding-inline:7px;scroll-padding-inline:7px}
  .sbs #slideCards{gap:4px}
@@ -895,8 +902,8 @@ body:has(dialog[open]){overflow:hidden}
  #stage:not(.sbs) .cardHeading .placeTag{margin-bottom:4px}
 }
 @media(min-width:721px) and (max-width:1100px){
- #stage:not(.sbs) .eventTitle .kind{font-size:12px;max-width:136px;line-height:1.15;gap:9px}
- #stage:not(.sbs) .eventTitle .disk{font-size:18px}
+ #stage:not(.sbs) .eventTitle .kind{font-size:12px}
+ #stage:not(.sbs) .eventTitle .disk{font-size:26px}
  #stage:not(.sbs) .eventHead,#stage:not(.sbs) .eventTitle{gap:13px}
  #eventStats .stat{font-size:11px;padding-inline:1.6vw;grid-template-columns:1fr;letter-spacing:-.3px}
  #eventStats .stat b{font-size:14px}
@@ -941,7 +948,6 @@ body:has(dialog[open]){overflow:hidden}
  #stage:not(.sbs) .details{max-height:none;padding:0 12px}
  #stage:not(.sbs) .eventActions{margin:0}
  #stage:not(.sbs) .eventTitle{padding:0}
- #stage:not(.sbs) .eventTitle .kind{max-width:103px}
  #stage:not(.sbs) .eventTitle #eventDate,#stage:not(.sbs) .eventTitle #eventDate.wide{font-size:20px}
  #eventStats .stat{padding-inline:10px}
  #eventExtra #eventStats .stat{height:auto;font-size:11px}
@@ -965,6 +971,29 @@ body:has(dialog[open]){overflow:hidden}
  #stage:not(.sbs) .advice{margin-top:5px}
  #stage:not(.sbs) .weather[open] summary{padding-block:6px}
 }
+/* Compact title uses the same order as the wide date bar. */
+@media(max-width:930px){
+ #stage .eventTitle,#stage:not(.sbs) .eventTitle,#stage.sbs .eventTitle{
+   display:grid;grid-template-columns:auto 1fr;gap:2px 11px;text-align:left;align-items:center
+ }
+ #stage #typeIcon{grid-row:1 / 3;font-size:26px}
+ #stage .eventTitle .kind{flex-direction:row;align-items:baseline;gap:5px;font-size:12px;padding:0}
+ #stage .eventTitle .eventFact{font-size:12px}
+ #stage .eventTitle .eventFact:before{content:'· '}
+ #stage .eventTitle #eventDate{line-height:1.2;justify-self:start}
+}
+@media(max-width:370px),(min-width:721px) and (max-width:800px){
+ #stage .eventTitle .kind,#stage .eventTitle .eventFact{font-size:11px}
+}
+@media(max-width:389px){
+ .eventFact>span{display:none}
+ #stage .eventTitle .eventFact,.folded #dateBrief .eventFact{letter-spacing:-.4px}
+ #stage:not(.sbs) .eventTitle{padding-right:0}
+ #stage:not(.folded) #panelToggle{height:27px}
+}
+@media(min-width:390px) and (max-width:415px){
+ #stage:not(.sbs) .eventTitle .eventFact>span{display:none}
+}
 
 /* Each control sits on the map, independent of the selected point. */
 #stage{--button:44px;--control-gap:9px}
@@ -975,13 +1004,13 @@ body:has(dialog[open]){overflow:hidden}
 }
 #dock>*{pointer-events:auto;flex:none}
 #dock .layerMenu,#dock .legendMenu{position:static}
-#dock :is(#menuToggle,#legendToggle,#reset,.tools button){
+#dock :is(#menuToggle,#legendToggle,.tools button){
  width:var(--button);height:var(--button);color:#293a36;background:var(--light);
  border-radius:14px;box-shadow:0 1px 3px #1c322421,0 4px 14px #253c3624
 }
-#dock :is(#menuToggle,#legendToggle,#reset,.tools button):hover{background:#e8f0ea;color:#195146}
+#dock :is(#menuToggle,#legendToggle,.tools button):hover{background:#e8f0ea;color:#195146}
 #dock :is(#menuToggle,#legendToggle)[aria-expanded=true]{background:var(--aqua);color:#fff}
-#dock :is(#menuToggle,#legendToggle,#reset,.tools button) svg{width:22px;height:22px;stroke-width:1.75}
+#dock :is(#menuToggle,#legendToggle,.tools button) svg{width:22px;height:22px;stroke-width:1.75}
 #dock .tools{
  margin-block:auto;display:flex;flex-direction:column;align-items:center;
  background:var(--light);border-radius:14px;box-shadow:0 1px 3px #1c322421,0 4px 14px #253c3624
@@ -999,7 +1028,7 @@ body:has(dialog[open]){overflow:hidden}
 #dock #menu{width:min(248px,100vw - var(--button) - 2 * var(--edge) - 10px);padding:10px;font-size:14px}
 #dock #menu .small{padding-top:6px;padding-bottom:3px}
 #dock #menu button{padding:9px}
-#dock #menu #about{margin-top:5px}
+#dock #menu #reset{margin-top:5px}
 #dock #legendPanel{padding:0 14px 12px;max-height:min(100%,390px)}
 .legendHead{position:sticky;z-index:1;top:0;display:flex;align-items:center;justify-content:space-between;font-size:16px;background:var(--light);padding:5px 0}
 .legendHead strong{font-weight:550}
@@ -1017,8 +1046,6 @@ body:has(dialog[open]){overflow:hidden}
 #heatLegend small{width:100%;text-align:left}
 #heatLegend .gradient{flex:1}
 #midLegend{margin:0;font-size:12px}
-#stage.sbs #dock{left:var(--edge);right:auto}
-#stage.sbs #dock :is(#menu,#legendPanel){left:calc(100% + 10px);right:auto}
 #results{padding-bottom:0;scroll-padding-bottom:50px}
 #results #placesButton{
  position:sticky;bottom:0;background:var(--light);color:var(--aqua);border:none;
@@ -1060,7 +1087,7 @@ body:has(dialog[open]){overflow:hidden}
 }
 @media(max-width:860px){
  #stage.sbs #dock :is(#menu,#legendPanel){
-   top:var(--sheet-offset,100%);left:0;max-height:min(36dvh,310px)
+   top:var(--sheet-offset,100%);right:0;max-height:min(36dvh,310px)
  }
  #stage.sbs #dock #legendPanel{width:min(282px,100vw - 2 * var(--edge))}
 }
@@ -1089,6 +1116,12 @@ body:has(dialog[open]){overflow:hidden}
 #stage:not(.sbs) #placePane #placeClose:hover{background:var(--warning-bg);color:var(--warning)}
 #stage.placeFolded #placePane .briefRating{padding-right:3px}
 #stage.placeFolded #placePane #placeBrief{gap:4px;padding-left:12px}
+#stage #placeBrief .briefPhase{white-space:normal;text-wrap:balance;line-height:1.2}
+@media(min-width:721px){
+ #stage.placeFolded #placePane{width:44px;border-radius:14px}
+ #stage.placeFolded #placePane :is(#placeClose,#placeBrief){display:none}
+ #stage.placeFolded #placePane #placeToggle{width:100%;height:42px}
+}
 @media(max-width:360px){
  #stage.placeFolded #placePane :is(#placeClose,#placeToggle){width:33px}
  #stage.placeFolded #placePane .briefRating{font-size:10px}
@@ -1433,6 +1466,11 @@ body:has(#umbra-sphere[open]){overflow:hidden}
 #stage:not(.sbs) .localTime{display:contents}
 #stage:not(.sbs) .phaseMoment{grid-column:1;font-size:13px;color:#625b4b}
 #stage:not(.sbs) .phaseSeparator{display:none}
+.sbs .phaseExtent{display:inline-block}
+@media(max-width:480px){
+ .sbs .phaseSeparator{display:none}
+ .sbs .phaseExtent{display:block}
+}
 #stage:not(.sbs) .phaseExtent{
  grid-column:2;grid-row:1/3;text-align:right;font-size:18px;font-weight:530;letter-spacing:-.5px;
  color:#623d19;max-width:7em
@@ -1562,7 +1600,7 @@ body:has(#umbra-sphere[open]){overflow:hidden}
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
 <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
 <symbol id="i-plane" viewBox="0 0 24 24"><path d="m3 17 2 2 2 3 2-1-1-4 5-5 7 3 2-2-6-5 4-4c1-2 0-3-2-2l-5 4-6-3-2 1 5 5-5 6-3-1-1 1Z" stroke-width="1.45"/></symbol>
-<symbol id="i-compare" viewBox="0 0 24 24"><rect x="2.5" y="4" width="7.5" height="16" rx="2"/><rect x="14" y="4" width="7.5" height="16" rx="2"/></symbol>
+<symbol id="i-compare" viewBox="0 0 24 24"><path d="M12 3v17M7.5 21h9M4.5 7 12 5l7.5 2M1.5 14l3-7 3 7a3.75 3.75 0 0 1-6 0Zm15 0 3-7 3 7a3.75 3.75 0 0 1-6 0ZM2 14h5m10 0h5"/></symbol>
 <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 3.8 5v6.2C3.8 16 8 20 12 22c4-2 8.2-6 8.2-10.8V5Z"/><path d="M12 7v5m0 4h.01"/></symbol>
 <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
 </defs></svg>
@@ -1594,11 +1632,12 @@ body:has(#umbra-sphere[open]){overflow:hidden}
   <button id="heat" aria-pressed="false"><i></i><span>Облака<small>Средняя облачность за месяц</small></span></button>
  </div>
  <button id="layerStatus" type="button" aria-live="polite" hidden></button>
- <button id="about"><svg aria-hidden="true"><use href="#i-info"/></svg> О данных</button>
+ <button id="reset"><svg aria-hidden="true"><use href="#i-reset"/></svg> Показать весь глобус</button>
+ <button id="about" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-info"/></svg> О странах и карте</button>
 </div>
 </div>
 <div class="legendMenu" id="legendMenu">
-<button id="legendToggle" aria-expanded="false" aria-controls="legendPanel" aria-label="Легенда" title="Легенда"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="5" cy="5.5" r="1.7"/><path d="M10 5.5h11M10 12h11M10 18.5h11M5 9.6 7.4 12 5 14.4 2.6 12Z"/><rect x="3.3" y="16.8" width="3.4" height="3.4" rx=".4"/></svg></button>
+<button id="legendToggle" aria-expanded="false" aria-controls="legendPanel" aria-label="Легенда" title="Легенда карты"><svg aria-hidden="true" viewBox="0 0 24 24"><g stroke="none"><rect x="1" y="2" width="7" height="5" rx="1.5" fill="#287c6e"/><rect x="1" y="9.5" width="7" height="5" rx="1.5" fill="#e2a138"/><rect x="1" y="17" width="7" height="5" rx="1.5" fill="#aa5b7a"/></g><path d="M12 4.5h10M12 12h8M12 19.5h10"/></svg></button>
 <div class="keys" id="legendPanel" role="region" aria-label="Легенда карты" hidden>
 <div class="legendHead"><strong>Легенда</strong><button id="closeLegend" aria-label="Закрыть легенду"><svg aria-hidden="true"><use href="#i-cross"/></svg></button></div>
 <div id="legend" role="group" aria-label="Фазы и точки затмения">
@@ -1607,18 +1646,17 @@ body:has(#umbra-sphere[open]){overflow:hidden}
  <button id="peakKey" aria-controls="globe"><em></em>Максимум</button>
  <button id="durationKey" aria-controls="globe"><em></em>Дольше всего</button>
 </div>
-<button id="phaseHelp" aria-label="Как вычисляют максимум и длительность" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-info"/></svg>Как это рассчитано</button>
+<button id="phaseHelp" aria-haspopup="dialog" title="О затмениях и расчёте фаз"><svg aria-hidden="true"><use href="#i-info"/></svg>О затмениях</button>
 <div id="visasLegend" hidden><div class="small">Въезд с паспортом РФ</div></div>
 <button id="midLegend" hidden><i class="hatchKey"></i><span>МИД РФ рекомендует не ездить</span><svg><use href="#i-info"/></svg></button>
 <button id="greenLegend" hidden>Растительность в августе <i></i></button>
 <button id="heatLegend" title="Средняя дневная облачность" hidden><small></small> 0% <span class="gradient"></span> 100%</button>
-<div id="symbolLegend"><span><i></i>Город</span><span id="airportSymbol"><svg aria-hidden="true"><use href="#i-plane"/></svg>Аэропорт</span></div>
+<div id="symbolLegend"><span><i></i>Город</span><span id="airportSymbol"><svg aria-hidden="true"><use href="#i-plane"/></svg>Аэропорт с 6×</span></div>
 </div></div>
 <div class="tools">
 <button id="plus" aria-label="Приблизить" title="Приблизить"><svg><use href="#i-plus"/></svg></button>
 <button id="minus" aria-label="Отдалить" title="Отдалить"><svg><use href="#i-minus"/></svg></button>
 </div>
-<button id="reset" aria-label="Показать весь глобус" title="Показать весь глобус"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.25" ry="9"/><path d="M3 12h18"/></svg></button>
 </div></div>
 <aside id="placePane" aria-label="Место наблюдения">
 <button id="placeBrief" aria-haspopup="dialog">
@@ -1645,17 +1683,18 @@ body:has(#umbra-sphere[open]){overflow:hidden}
 <div class="details">
 <div class="eventHead">
 <div class="eventTitle" id="eventTitle">
- <div class="kind"><b id="typeIcon" class="disk T"></b><span id="eventType"></span></div>
+ <b id="typeIcon" class="disk T" aria-hidden="true"></b>
  <h2 class="dateHeading" id="eventDate">2 августа <span>2027</span></h2>
+ <div class="kind"><span id="eventType"></span><span class="eventFact" hidden></span></div>
 </div>
 <div class="eventActions">
 <button id="panelToggle" aria-expanded="true" aria-controls="eventTitle eventExtra placeSuggestions" aria-label="Скрыть панель затмения" title="Скрыть панель затмения">
- <span id="dateBrief"><i class="disk"></i><span><small></small><strong></strong></span></span>
+ <span id="dateBrief"><i class="disk" aria-hidden="true"></i><span><strong></strong><small></small><span class="eventFact" hidden></span></span></span>
  <svg aria-hidden="true"><use href="#i-next"/></svg>
 </button>
-<details id="eventExtra" open><summary>О затмении<svg aria-hidden="true"><use href="#i-next"/></svg></summary>
+<details id="eventExtra" open><summary>Параметры затмения<svg aria-hidden="true"><use href="#i-next"/></svg></summary>
 <div class="eventSummary"><div id="eventStats"></div>
-<button id="eventHelp" aria-haspopup="dialog" aria-label="Как рассчитаны параметры затмения" title="Как рассчитаны параметры затмения"><svg aria-hidden="true"><use href="#i-info"/></svg><span>Как это рассчитано</span></button></div>
+<button id="eventHelp" aria-haspopup="dialog" aria-label="О затмениях и расчёте фаз" title="О затмениях и расчёте фаз"><svg aria-hidden="true"><use href="#i-info"/></svg><span>О затмениях</span></button></div>
 </details>
 </div>
 <div id="compareBar" hidden>
@@ -1732,26 +1771,13 @@ body:has(#umbra-sphere[open]){overflow:hidden}
 <div class="placeFilters"><div id="placeIntro"></div><label><input id="airOnly" type="checkbox"> Аэропорт до 60 км</label><select aria-label="Сортировка мест" id="placeOrder"><option value="score">По оценке места</option><option value="size">По населению</option><option value="clear">По облачности</option><option value="duration">По длительности</option></select></div>
 <div id="listing"></div>
 </dialog>
-<dialog id="info">
-<div class="dialogtitle"><h2>О данных</h2><button id="close" aria-label="Закрыть"><svg><use href="#i-cross"/></svg></button></div>
+<dialog id="info" aria-labelledby="infoTitle">
+<div class="dialogtitle"><h2 id="infoTitle"></h2><button id="close" aria-label="Закрыть"><svg><use href="#i-cross"/></svg></button></div>
 <div class="text">
-<h3>Как пользоваться картой</h3>
-<p>Умбра помогает выбрать место для наблюдения солнечного затмения. Сравните города по длительности затмения, облачности и условиям въезда.</p>
-<p>Выберите дату и вращайте глобус. Нажмите на город на карте или на крупный заголовок карточки, чтобы открыть подробности и увидеть путь Солнца в 3D. Если точка вне города, под названием страны появятся координаты. Нажмите на заголовок раздела со значком ⓘ, чтобы узнать, как получены данные. Чтобы открыть список с сортировкой, нажмите на поиск и выберите «Все места». Кнопка со стопкой слоёв меняет вид карты. Под ней — легенда с переходами к фазам. Кнопка с глобусом возвращает общий вид. Приближайте карту кнопкой «+», колесом или двумя пальцами. При приближении к стране на карте появляются значки рекомендаций МИД. Проверяйте риск в карточке на любом масштабе. Цвета стран показывают условия въезда с паспортом РФ. Рельеф появляется плавно от 12× до 16×. Задержите курсор над другим городом или точкой, чтобы временно посмотреть их карточку. Esc возвращает выбранное место. Стрелка сворачивает карточку, сохраняя выбор. Крестик закрывает её и снимает выбор. Чтобы снова открыть карточку, нажмите на карте или выберите место в поиске. Для мест с известным часовым поясом показываем местное время и смещение от UTC, для остальных — UTC.</p>
-<p>«Сравнить места» фиксирует дату. Добавьте до трёх точек на глобусе, из поиска или списка. Прокрутите карточки вниз, чтобы сравнить погоду, перелёты и положение Солнца. Чтобы увидеть путь Солнца в 3D, нажмите на название города или координаты в заголовке колонки. Чтобы заменить место, уберите его крестиком и выберите новое. Чтобы сменить затмение, выйдите из сравнения.</p>
-<h3>Дополнительные карты</h3>
-<p>На глобусе при приближении появляются реки и озёра. Светлые линии с тёплой обводкой показывают основные дороги по данным <a href="https://www.naturalearthdata.com/downloads/10m-cultural-vectors/roads/" target="_blank" rel="noopener noreferrer">Natural Earth Roads</a> за 2021 год. Дороги схематичны. Для проезда, проверки улиц и переправ нужна актуальная навигационная карта.</p>
-<p><a href="eclipse.html" target="_blank" rel="noopener noreferrer">Облачность 2 августа 2027 года</a> · Сравните облачность в момент максимума затмения и в солнечный полдень.</p>
-<p><a href="basemap.html" target="_blank" rel="noopener noreferrer">Рельеф и дороги</a> · Региональная карта доступна без сети. Для просмотра других мест включите «Онлайн-карту».</p>
-<h3 id="vegetationSection">Растительность</h3>
-<p>В меню глобуса выберите «Страны» или «Растительность». Границы, названия и метки городов сохранятся. Облака можно включить в обоих режимах.</p>
-<p>Чем гуще зелень, тем больше света поглощают растения. Этот слой показывает типичный август независимо от даты затмения. В основе — MODIS FPAR из <a href="https://www2.mmm.ucar.edu/wrf/users/download/get_sources_wps_geog.html" target="_blank" rel="noopener noreferrer">набора NCAR для WRF</a> с шагом около 9 км на экваторе.</p>
-<h3>Города и аэропорты</h3>
-<p>Точки обозначают города. Самолёт на плашке города означает, что в пределах 60 км по прямой есть аэропорт с регулярными рейсами и кодом IATA. В списке «Все места» можно отобрать такие города.</p>
-<p>Подписи и аэропорты видны на обеих подложках. При приближении появляется больше городов и значков. Показываем аэропорты с регулярными рейсами по данным <a href="https://ourairports.com/data/" target="_blank" rel="noopener noreferrer">OurAirports</a>. С 12× добавляются действующие аэродромы частного использования в США и Пуэрто-Рико по данным <a href="https://www.arcgis.com/home/item.html?id=e747ab91a11045e8b3f8a3efd093d3b5" target="_blank" rel="noopener noreferrer">FAA</a>. Для их посещения может потребоваться разрешение. На общем виде до 3 значков, с 1,6× — до 4, с 4× — до 7, с 8× — до 10, с 12× — до 12, в том числе до 2 частных.</p>
-<p>Аэропорт может оказаться за границей или через пролив. Проверьте расписание на дату поездки. Для удалённых районов приведены станции, острова и точки в море. Доступность этих мест не гарантирована.</p>
+<section id="eclipseInfo" data-title="О затмениях" hidden>
 <h3 id="phaseSection">Максимум и длительность</h3>
 <p id="phaseExample"></p>
+<p id="durationRecord" hidden>2 августа 2027 года полная фаза продлится до 6 мин 23 с. По <a href="https://eclipse.gsfc.nasa.gov/SEcatmax/SE2001-3000MaxT.html" target="_blank" rel="noopener noreferrer">каталогу NASA</a>, в следующий раз она будет дольше только 3 июня 2114 года — до 6 мин 32 с.</p>
 <p><strong>Круг · Максимум.</strong> В этот момент ось лунной тени проходит ближе всего к центру Земли. Круг показывает, где на поверхности Земли наблюдается это событие.</p>
 <p>По элементам Бесселя NASA берём координаты оси <i>x(t)</i> и <i>y(t)</i> в плоскости через центр Земли, перпендикулярной оси тени. Ищем момент, когда расстояние <b>d(t) = √(x(t)² + y(t)²)</b> минимально.</p>
 <p><strong>Ромб · Дольше всего.</strong> Вдоль центральной линии сравниваем длительность полной или кольцеобразной фазы. Для каждой точки <b>D = t₃ − t₂</b>, где t₂ — начало этой фазы, а t₃ — её конец. Ромб ставим там, где D наибольшая.</p>
@@ -1760,9 +1786,36 @@ body:has(#umbra-sphere[open]){overflow:hidden}
 <h3>Где видно затмение</h3>
 <p>Пунктир проходит по границе полутени. За ней затмение не видно. Между пунктиром и тёмной полосой Луна закроет часть Солнца. При полном затмении сплошные края полосы показывают границы лунной тени. Внутри неё Солнце скроется целиком. При кольцеобразном затмении внутри полосы останется светлое кольцо. Тонкая рыжая линия проходит по центру полосы. Нажмите на название фазы в легенде. «Частная фаза» покажет всю область видимости до пунктирной границы. «Полная фаза» или «Кольцеобразная фаза» приблизит центральную полосу. Для гибридного затмения в разных частях полосы видны разные фазы.</p>
 <p>Светлая полутень с пунктирной границей показывает, где в течение затмения можно увидеть частную фазу. Более тёмная полоса — след тени при полном затмении или продолжения конуса тени при кольцеобразном. Это путь за всё затмение. В каждый отдельный момент видимая область меньше.</p>
-<p>В сводке указаны характеристики в точке максимума затмения. В карточке — время и длительность для выбранного места. У горизонта видимая фаза может быть короче расчётной. Время на глобусе указано в UTC. В 3D часовой пояс указан у часов, отметки +1 и −1 означают соседние даты.</p>
+<p>В сводке указаны время в UTC и характеристики в точке максимума затмения. В карточке — время и длительность для выбранного места. У горизонта видимая фаза может быть короче расчётной.</p>
 <p>Границы и местное время приблизительные. Расчёт по элементам Бесселя для уровня моря не учитывает рельеф, рефракцию и неровности лунного края.</p>
 <p><a href="https://eclipse.gsfc.nasa.gov/SEcat5/SE2001-2100.html" target="_blank" rel="noopener noreferrer">Eclipse Predictions by Fred Espenak, NASA's GSFC</a>. <a id="nasaLink" target="_blank" rel="noopener noreferrer">Таблица выбранного затмения</a>.</p>
+<h3>Путь Солнца в 3D</h3>
+<p>Нажмите на город или координаты в заголовке карточки и передвигайте ползунок времени. Для 187 мест с известным часовым поясом показываем местное время, для остальных — UTC. Отметки +1 и −1 у часов означают соседние даты. Правила перевода часов могут измениться. Сверьте местное время перед поездкой. Для Луксора, Малаги и Танжера есть миниатюры, в других точках показан условный горизонт.</p>
+<h3>Безопасное наблюдение</h3>
+<p>Для наблюдения используйте специальные солнечные фильтры ISO 12312-2. Обычные солнцезащитные очки не подходят.</p>
+</section>
+<section id="mapInfo" data-title="О странах и карте" hidden>
+<h3 id="mapSection">Как пользоваться картой</h3>
+<p>Цвет страны показывает условия въезда с паспортом РФ. Бордовая штриховка отмечает страны, куда МИД России рекомендует не ездить. Знаки предупреждений появляются при приближении с 6×. В карточке риск доступен на любом масштабе.</p>
+<p>Вращайте глобус и приближайте его кнопкой «+», колесом или двумя пальцами. Чтобы вернуться к общему виду, откройте «Слои» → «Показать весь глобус». В легенде под кнопкой слоёв можно выбрать фазу затмения и увидеть её на карте.</p>
+<h3>Выбор места</h3>
+<p>Наведите курсор на город или точку. Без выбора карточка появится сразу. Если место уже выбрано, задержите курсор на другой точке для временного просмотра. Нажмите Esc, чтобы вернуться к выбору.</p>
+<p>Стрелка сворачивает карточку и сохраняет выбор. Крестик закрывает её и снимает выбор. Чтобы снова открыть карточку, нажмите на карту или выберите город в поиске. Для мест с известным часовым поясом показываем местное время и смещение от UTC, для остальных — UTC.</p>
+<p>В поиске откройте «Все места», чтобы отсортировать список. В режиме «Сравнить места» добавьте до трёх точек на одну дату. Нажмите на название города или координаты в заголовке, чтобы увидеть путь Солнца в 3D. Для смены даты выйдите из сравнения.</p>
+<h3 id="visaSection">Правила въезда</h3>
+<p>Нажмите на строку с паспортом в карточке места. Откроются условия короткой туристической поездки для граждан России. В справке указаны источники и дата данных. Для будущих затмений проверьте правила ещё раз перед бронированием.</p>
+<p><a href="https://en.wikipedia.org/w/index.php?title=Visa_requirements_for_Russian_citizens&amp;oldid=1392790249" target="_blank" rel="noopener noreferrer">Условия по странам</a> · <a href="https://github.com/imorte/passport-index-data" target="_blank" rel="noopener noreferrer">Passport Index</a> · <a href="https://www.visa2egypt.gov.eg/eVisa/FAQ?lang=en" target="_blank" rel="noopener noreferrer">Египет</a> · <a href="https://www.exteriores.gob.es/Consulados/moscu/ru/ServiciosConsulares/Paginas/Consular/Visados-Schengen.aspx" target="_blank" rel="noopener noreferrer">Испания</a></p>
+<h3>Дополнительные карты</h3>
+<p>При приближении появляются реки и озёра, от 12× до 16× плавно проявляется рельеф. Светлые линии с тёплой обводкой показывают основные дороги по данным <a href="https://www.naturalearthdata.com/downloads/10m-cultural-vectors/roads/" target="_blank" rel="noopener noreferrer">Natural Earth Roads</a> за 2021 год. Дороги схематичны. Для проезда, проверки улиц и переправ нужна актуальная навигационная карта.</p>
+<p><a href="eclipse.html" target="_blank" rel="noopener noreferrer">Облачность 2 августа 2027 года</a> · Сравните облачность в момент максимума затмения и в солнечный полдень.</p>
+<p><a href="basemap.html" target="_blank" rel="noopener noreferrer">Рельеф и дороги</a> · Региональная карта доступна без сети. Для просмотра других мест включите «Онлайн-карту».</p>
+<h3 id="vegetationSection">Растительность</h3>
+<p>В меню глобуса выберите «Страны» или «Растительность». Границы, названия и метки городов сохранятся. Облака можно включить в обоих режимах.</p>
+<p>Чем гуще зелень, тем больше света поглощают растения. Этот слой показывает типичный август независимо от даты затмения. В основе — MODIS FPAR из <a href="https://www2.mmm.ucar.edu/wrf/users/download/get_sources_wps_geog.html" target="_blank" rel="noopener noreferrer">набора NCAR для WRF</a> с шагом около 9 км на экваторе.</p>
+<h3>Города и аэропорты</h3>
+<p>Точки обозначают города. Самолёт на плашке города означает, что в пределах 60 км по прямой есть аэропорт с регулярными рейсами и кодом IATA. В списке «Все места» можно отобрать такие города.</p>
+<p>Подписи и аэропорты видны на обеих подложках. При приближении появляется больше городов и значков. Показываем аэропорты с регулярными рейсами по данным <a href="https://ourairports.com/data/" target="_blank" rel="noopener noreferrer">OurAirports</a>. С 12× добавляются действующие аэродромы частного использования в США и Пуэрто-Рико по данным <a href="https://www.arcgis.com/home/item.html?id=e747ab91a11045e8b3f8a3efd093d3b5" target="_blank" rel="noopener noreferrer">FAA</a>. Для их посещения может потребоваться разрешение. С 6× видны значки в подписях городов и до 4 отдельных аэропортов, с 8× — до 7, с 12× — до 12, включая не более 2 частных.</p>
+<p>Аэропорт может оказаться за границей или через пролив. Проверьте расписание на дату поездки. Для удалённых районов приведены станции, острова и точки в море. Доступность этих мест не гарантирована.</p>
 <h3 id="scoreSection">Оценка места</h3>
 <p>Баллы помогают сравнить условия наблюдения одного затмения для путешественника с российским паспортом. От 0 до 39 — неудачное место, от 40 до 69 — средние условия, от 70 до 100 — удачное место. Чтобы увидеть расчёт, нажмите на оценку в подробностях места или в сравнении.</p>
 <p>Видимость даёт до 35 баллов. Полная или кольцеобразная фаза даёт 20, частная — до 20 пропорционально доле закрытого диаметра Солнца. Длительность центральной фазы относительно максимальной для этого затмения даёт до 8 баллов, высота Солнца — до 7 при 45° и выше.</p>
@@ -1779,8 +1832,6 @@ body:has(#umbra-sphere[open]){overflow:hidden}
 <p>Снимки <a href="https://worldview.earthdata.nasa.gov/?t=2025-08-02" target="_blank" rel="noopener noreferrer">NASA MODIS</a> за 2 августа 2025 года использованы только для фактуры облаков. Фактура не влияет на расчёты.</p>
 <p>«Ясных дней» — среднее число дней за месяц с дневной облачностью меньше 10% по NASA POWER за 2001–2020 годы. Делим сумму за 20 лет на 20, поэтому результат бывает дробным. Для февраля учитываем високосные годы. Прочерк означает отсутствие данных.</p>
 <p>Оба показателя описывают климат. Будет ли видно Солнце в день затмения, зависит от фактической погоды.</p>
-<h3>Путь Солнца в 3D</h3>
-<p>Нажмите на город или координаты в заголовке карточки и передвигайте ползунок времени. Для 187 мест с известным часовым поясом показываем местное время, для остальных — UTC. Правила перевода часов могут измениться. Сверьте местное время перед поездкой. Для Луксора, Малаги и Танжера есть миниатюры, в других точках показан условный горизонт.</p>
 <h3 id="safetySection">Индекс риска поездки</h3>
 <div id="riskMethod" class="riskMethod">
  <p>«Умбра» оценивает строгость рекомендации в выдержке из справочника МИД России. Индекс один для всей страны. По нему нельзя определить вероятность происшествия в конкретном месте.</p>
@@ -1805,12 +1856,9 @@ body:has(#umbra-sphere[open]){overflow:hidden}
 <p>Для городов без собственного аэропорта указан ближайший с регулярными рейсами. Расстояние измерено по прямой. Проверьте маршрут и доступность аэропорта на дату поездки.</p>
 <h3 id="weatherSection">Климат в месяц затмения</h3>
 <p>Средние значения за 2001–2020 годы по данным <a href="https://power.larc.nasa.gov/docs/services/aws/" target="_blank" rel="noopener noreferrer">NASA POWER</a> (MERRA-2 и SYN1deg). Ячейка 1° × 1° может включать горы и море. Температура и относительная влажность измеряются на высоте 2 м, ветер — 10 м. Для этих трёх параметров показаны среднесуточные значения за выбранный месяц.</p>
-<h3 id="visaSection">Правила въезда</h3>
-<p>Нажмите на строку с паспортом в карточке места. Откроются условия короткой туристической поездки для граждан России. В справке указаны источники и дата данных. Для будущих затмений проверьте правила ещё раз перед бронированием.</p>
-<p><a href="https://en.wikipedia.org/w/index.php?title=Visa_requirements_for_Russian_citizens&amp;oldid=1392790249" target="_blank" rel="noopener noreferrer">Условия по странам</a> · <a href="https://github.com/imorte/passport-index-data" target="_blank" rel="noopener noreferrer">Passport Index</a> · <a href="https://www.visa2egypt.gov.eg/eVisa/FAQ?lang=en" target="_blank" rel="noopener noreferrer">Египет</a> · <a href="https://www.exteriores.gob.es/Consulados/moscu/ru/ServiciosConsulares/Paginas/Consular/Visados-Schengen.aspx" target="_blank" rel="noopener noreferrer">Испания</a></p>
-<h3>Карта и безопасность</h3>
+<h3>Границы и источники карты</h3>
 <p>Границы, рельеф и города предоставлены <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a>. Границы схематичны. В российской версии атласа Донецкая Народная Республика, Луганская Народная Республика, Запорожская область, Херсонская область, Республика Крым и Севастополь показаны в составе России согласно статье 65 Конституции РФ. Карта не показывает фактический контроль и ограничения на передвижение. Перед поездкой проверьте доступность маршрута и местные ограничения. Подпись города отмечает выбранную точку. Населённые пункты и названия также взяты из <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>). Выборка и русские названия адаптированы. Аэропорты — <a href="https://ourairports.com/data/" target="_blank" rel="noopener noreferrer">OurAirports</a>. Численность населения приведена по данным разных лет и используется для сортировки.</p>
-<p>Для наблюдения используйте специальные солнечные фильтры ISO 12312-2. Обычные солнцезащитные очки не подходят.</p>
+</section>
 </div></dialog>
 
 <dialog id="visaDialog" aria-labelledby="visaTitle">
