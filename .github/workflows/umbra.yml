@@ -1,0 +1,95 @@
+name: Umbra v6 · site checks
+on:
+  pull_request:
+    paths: ['v6/**', '.github/workflows/umbra.yml']
+  push:
+    branches: [main]
+    paths: ['v6/**', '.github/workflows/umbra.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: umbra-v6-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check static files, links, sitemap and city routes
+        run: |
+          python3 -I - <<'PY'
+          import re, datetime, xml.etree.ElementTree as ET
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import unquote, urljoin, urlsplit
+          base = 'https://mariaborukha.github.io/umbra/v6/'
+          root = Path('v6')
+          assert root.is_dir() and not root.is_symlink() and Path('.nojekyll').is_file()
+          files = set()
+          for f in root.rglob('*'):
+              key = f.relative_to(root).as_posix()
+              assert not f.is_symlink() and re.fullmatch(r'[A-Za-z0-9_-]+(?:[./][A-Za-z0-9_-]+)*', key), key
+              if f.is_dir(): continue
+              assert f.is_file() and 0 < f.stat().st_size < 24_000_000, key
+              files.add(key)
+          scripts = ['geography.js', 'climate.js', 'atlas.js']
+          assert {'luxor.png','tangier.png','malaga.png','regions-ru.geojson','overview-ru.geojson',*scripts} <= files
+          dates = {k for k in files if k.startswith('eclipses/') and k.endswith('.html')}
+          assert len(dates) == 168 and 'eclipses/2027-08-02.html' in dates
+          canonical = {k: base+k for k in dates | {'calendar.html'}}
+          canonical['index.html'] = base
+          urls = [e.text for e in ET.parse(root/'sitemap.xml').iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
+          assert sorted(urls) == sorted(canonical.values())
+          class Links(HTMLParser):
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if tag == 'link' and a.get('rel') == 'canonical': canon.append(a['href'])
+                  if tag == 'script' and 'src' in a: js.append(a['src'])
+                  if tag not in ('a','link','script','img','source','iframe'): return
+                  link = a.get('href') or a.get('src')
+                  if not link or link.startswith('data:'): return
+                  to = urlsplit(urljoin(base+key, link))
+                  if to.scheme in ('http','https') and to.netloc != urlsplit(base).netloc: return
+                  assert to.geturl().startswith(base), (key,link)
+                  dest = unquote(to.path[len(urlsplit(base).path):]) or 'index.html'
+                  assert dest in files, (key, dest)
+                  if tag == 'a': links.add((dest, to.fragment))
+          for key in sorted({k for k in files if k.endswith('.html')} | set(canonical)):
+              links, canon, js = set(), [], []
+              parser = Links()
+              parser.feed((root/key).read_text(encoding='utf-8'))
+              parser.close()
+              if key in canonical: assert canon == [canonical[key]], key
+              if key == 'index.html': assert js == scripts and ('calendar.html','') in links
+              if key == 'calendar.html': assert dates <= {d for d, _ in links}
+              if key in dates:
+                  day = datetime.date.fromisoformat(Path(key).stem).isoformat()
+                  cities = [s for d,s in links if d == 'index.html' and 'place=' in s]
+                  assert cities and all(re.fullmatch('date='+day+r'&place=[0-9]+', s) for s in cities), key
+          print(f'Checked {len(files)} files and {len(dates)} dates')
+          PY
+      - name: Wait for GitHub Pages to serve this revision
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          python3 -I - <<'PY'
+          import time, urllib.request, http.client
+          from pathlib import Path
+          paths = ('','calendar.html','eclipses/2027-08-02.html','guides.css','atlas.js','geography.js','climate.js')
+          expected = {p: Path('v6',p or 'index.html').read_bytes() for p in paths}
+          deadline = time.monotonic() + 360
+          while True:
+              try:
+                  for p, content in expected.items():
+                      url = 'https://mariaborukha.github.io/umbra/v6/'+p+'?check='+str(time.time_ns())
+                      with urllib.request.urlopen(url,timeout=30) as r:
+                          if r.read(len(content)+1) != content: raise OSError('Different revision of '+p)
+                  print('Pages matches the checked-out revision')
+                  break
+              except (OSError,http.client.HTTPException):
+                  if time.monotonic()+15 >= deadline: raise
+                  time.sleep(15)
+          PY
